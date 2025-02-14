@@ -1,18 +1,43 @@
-Projet ARTISHOW 97
+# Projet ARTISHOW 97
 
-Convention de planning :
+### Convention du fichier de suivi :
+# Semaine x
+- **Acteur1 (& Acteur2)**
+    - tache 1 : ...
+- **Acteur3**
+    - tache 2 : ...
+    
+    etc ...
 
-Mise en place d'un planning :
-    Semaine 0 :
-        - compréhension du sujet : lecture des papiers sur méthode ALCESTE, classification de Reinert (Elias & Ange)
-        - installation de iramuteq 
-        - implémentation en python du prétraitement du texte (Elias)
-        - le besoin de discuter du projet avec l'encadrante se fait ressentir
+# Semaine 0   
+- **Elias & Ange**
+    - Compréhension du sujet : lecture des papiers sur méthode ALCESTE, classification de Reinert 
+    - Installation de iramuteq 
+    - Implémentation en python du prétraitement du texte
+    - Le besoin de discuter du projet avec l'encadrante se fait ressentir
 
-    Semaine 1 :
-        - comprehension plus en profondeur de la méthode AFC (Ange)
-        - recherche de corpus pertinent (Candide & Aristide)
+- **Aristide & Candice**
+    - ??? (absents)
+
+# Semaine 1 :
+- **Ange**
+    - Comprehension plus en profondeur de la méthode AFC
+    - Commencer l'implémentation si possible
+
+- **Elias**
+    - Recherche d'optimisation du prétraitement de texte
+
+- **Candide & Aristide**
+    - Recherche de corpus pertinent
         
 
-    Semaine 2 :
-        - implémentation de méthode AFC en python (Ange)
+# Semaine 2 :
+- **Ange**
+    - Implémentation de méthode AFC en python
+
+# Idéés
+- Réfléchir à une version en 3D
+- Réfléchir à appliquer ca à discours audio
+- Faire des résumés
+
+
