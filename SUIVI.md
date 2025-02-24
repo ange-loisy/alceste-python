@@ -16,7 +16,11 @@
     - Implémentation en python du prétraitement du texte
     - Le besoin de discuter du projet avec l'encadrante se fait ressentir
 
-- **Aristide & Candice**
+- **Aristide** 
+    - installation de Iramuteq et des bibliothèques 
+    - lecture du sujet et du début de la méthode ALCESTE 
+
+- **Candide**
     - ??? (absents)
 
 ### Semaine 1 :
