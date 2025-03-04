@@ -79,43 +79,59 @@ M = pd.DataFrame(X.toarray(), columns=vectorizer.get_feature_names_out())
 print(M,"fin de matrice doc terme") # Bonne matrice d'occurence pour le corpus
 
 
-#Etape de normalisation de la matrice, à debuguer
+# Normalisation sur les colonnes
+col_sums = M.sum(axis=0)
+M_normalized = M.div(col_sums, axis=1)
 
+# Ensure M_normalized is real
+M_normalized = M_normalized.astype(float)
 
-M_normalized = normalisation_sinkhorn_knopp(M)
-
-# ✅ Résultat final
-print("Matrice d'origine :\n", M)
-print("\nMatrice normalisée (lignes et colonnes) :\n", M_normalized)
-
-# ✅ Vérification des sommes
+print(M_normalized)
 print("\nSomme des lignes :", M_normalized.sum(axis=1))
 print("Somme des colonnes :", M_normalized.sum(axis=0))
-time.sleep(1034346)
-# Normalisation sur les lignes (en excluant la première ligne et la première colonne)
 
-row_sums = M.sum(axis=1)
-print("rows sum,",  row_sums)
-M_normalized_rows = M.div(row_sums, axis=0)
-print (M_normalized_rows)
+# ✅ 2. Décomposition en Valeurs Singulières (SVD)
+U, S, Vt = np.linalg.svd(M_normalized, full_matrices=False)
 
-# Normalisation sur les colonnes
-col_sums = M_normalized_rows.sum(axis=0)
-M_normalized = M_normalized_rows.div(col_sums, axis=1)
-print(M_normalized)
-# Calcul de la transposée multipliée par elle-même
+# ✅ 3. Sélection des 2 premiers axes pour les mots (ligne de Vt)
+P_mots = Vt[:2, :]  # On prend les 2 premiers vecteurs propres des mots
+"""print(P_mots.shape,"cghchch")
+time.sleep(2548097)
+
+# ✅ 2. Décomposition en Valeurs Singulières (SVD)
+U, S, Vt = np.linalg.svd(M_normalized, full_matrices=False)
+
+# ✅ 3. Sélection des 2 premiers axes factoriels
+top2_V = Vt[:2, :]  # On prend les 2 premiers vecteurs propres
+print(Vt.shape, top2_V.shape)
+print("\nDeux premiers vecteurs propres :\n", top2_V)
+# ✅ 4. Projection des mots dans l’espace des axes principaux
+P = top2_V @ M_normalized.T  # P a maintenant la bonne taille
+print("P est",P)"""
+
+
+
+"""# Calcul de la transposée multipliée par elle-même
 M_transposed_M = M_normalized.T @ M_normalized
-
-
+print("\nMatrice transposée multipliée par elle-même :", M_transposed_M)
+print(M_normalized.shape, M_transposed_M.shape,M_normalized.T.shape)
 # Affichage graphique des résultats sur les deux axes principaux (à revoir)
-cov_matrix = np.cov(M_normalized)
-eigenvalues, eigenvectors = np.linalg.eig(cov_matrix)
+eigenvalues, eigenvectors = np.linalg.eig(M_transposed_M)
+# Ensure eigenvalues and eigenvectors are real
+eigenvalues = np.real(eigenvalues)
+eigenvectors = np.real(eigenvectors)
 idx = np.argsort(eigenvalues)[::-1]
+print(idx)
+top2_eigenvalues = eigenvalues[idx[:2]]
+print("Deux plus grandes valeurs propres :", top2_eigenvalues)
 top2_eigenvectors = eigenvectors[:, idx[:2]] # Deux plus grandes valeurs propres sélectionnées
-P = top2_eigenvectors.T @ M_normalized
-x_coords = P[0, :]
-y_coords = P[1, :]
-labels = vectorizer.get_feature_names_out() # Les mots du corpus distincts aprés prétraitement
+
+# Ensure P is calculated correctly
+P = top2_eigenvectors.T @ M_normalized"""
+print(P_mots)
+x_coords = P_mots[0, :]
+y_coords = P_mots[1, :]
+labels = vectorizer.get_feature_names_out() # Les mots du corpus distincts après prétraitement
 
 plt.figure(figsize=(6, 6))
 plt.axhline(0, color='grey', linestyle='--')
@@ -127,4 +143,3 @@ plt.xlabel("Axe 1")
 plt.ylabel("Axe 2")
 plt.title("Projection des mots sur le plan factoriel principal")
 plt.show()
-
