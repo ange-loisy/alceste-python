@@ -13,4 +13,9 @@ def normalize_by_column(matrix):
     col_sums = np.where(col_sums == 0, 1e-8, col_sums)  # Remplace les sommes nulles par une petite constante (1e-8) pour éviter la division par zéro.
     return matrix / col_sums  # Divise chaque élément de la matrice par la somme de sa colonne respective, normalisant ainsi chaque colonne
 
+def normalize_z_score(matrix):
+    """Normalise chaque élément de la matrice en utilisant la normalisation Z-score."""
+    mean = matrix.mean(axis=0, keepdims=True) #Calcule la moyenne des éléments de chaque colonne et conserve la dimension de la matrice d'origine.
+    std = matrix.std(axis=0, keepdims=True) + 1e-8  # Ajouter une petite constante pour éviter la division par zéro
+    return (matrix - mean) / std # transforme chaque élément en soustrayant la moyenne de sa colonne et en divisant par l'écart-type de sa colonne
     
