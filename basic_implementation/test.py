@@ -3,15 +3,55 @@ import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer
 import matplotlib.pyplot as plt
 import numpy as np
-
+import time
 # Charger le modèle spaCy pour le français
 nlp = spacy.load("fr_core_news_sm")
 
 def preprocess_text(text):
     doc = nlp(text.lower())
     tokens = [token.lemma_ for token in doc if not token.is_stop and token.is_alpha]
-    print(tokens)
     return " ".join(tokens)
+
+
+def normalisation_sinkhorn_knopp(M, max_iter=40, tol=1e-6):
+    """
+    Applique l'algorithme de Sinkhorn-Knopp pour normaliser la matrice M
+    afin que la somme des lignes et des colonnes soit égale à 1.
+
+    Paramètres :
+        M : ndarray
+            Matrice d'occurrence non-négative.
+        max_iter : int
+            Nombre maximal d'itérations.
+        tol : float
+            Tolérance pour la convergence.
+
+    Retourne :
+        M_normalized : ndarray
+            Matrice normalisée.
+    """
+    # Copie de la matrice pour éviter de modifier l'original
+    #M = np.array(M, dtype=np.float64)
+
+    for _ in range(max_iter):
+        #Normalisation sur les lignes
+        row_sums = M.sum(axis=1)
+        M_normalized_rows = M.div(row_sums, axis=0)
+
+
+        # Normalisation sur les colonnes
+        col_sums = M_normalized_rows.sum(axis=0)
+        M_normalized = M_normalized_rows.div(col_sums, axis=1)
+        # Vérification de la convergence
+        if np.allclose(M.sum(axis=1), 1, atol=tol) and np.allclose(M.sum(axis=0), 1, atol=tol):
+            print("Convergence atteinte après {} itérations.".format(_ + 1))
+            break
+
+    return M_normalized
+
+
+
+
 
 
 corpus = [
@@ -35,21 +75,34 @@ corpus_clean = [preprocess_text(doc) for doc in corpus]
 vectorizer = CountVectorizer(binary=False)  
 X = vectorizer.fit_transform(corpus_clean)
 M = pd.DataFrame(X.toarray(), columns=vectorizer.get_feature_names_out())
-print("Matrice document-terme :")
-print(M) # Bonne matrice d'occurence pour le corpus
+#print("Matrice document-terme :")
+print(M,"fin de matrice doc terme") # Bonne matrice d'occurence pour le corpus
 
 
 #Etape de normalisation de la matrice, à debuguer
 
-# Normalisation sur les lignes
+
+M_normalized = normalisation_sinkhorn_knopp(M)
+
+# ✅ Résultat final
+print("Matrice d'origine :\n", M)
+print("\nMatrice normalisée (lignes et colonnes) :\n", M_normalized)
+
+# ✅ Vérification des sommes
+print("\nSomme des lignes :", M_normalized.sum(axis=1))
+print("Somme des colonnes :", M_normalized.sum(axis=0))
+time.sleep(1034346)
+# Normalisation sur les lignes (en excluant la première ligne et la première colonne)
+
 row_sums = M.sum(axis=1)
-print ("row_sums", row_sums ,"fin")
-M_normalized_rows = M / row_sums
+print("rows sum,",  row_sums)
+M_normalized_rows = M.div(row_sums, axis=0)
+print (M_normalized_rows)
 
 # Normalisation sur les colonnes
-col_sums = M_normalized_rows.sum(axis=0, )
-M_normalized = M_normalized_rows / col_sums
-
+col_sums = M_normalized_rows.sum(axis=0)
+M_normalized = M_normalized_rows.div(col_sums, axis=1)
+print(M_normalized)
 # Calcul de la transposée multipliée par elle-même
 M_transposed_M = M_normalized.T @ M_normalized
 
