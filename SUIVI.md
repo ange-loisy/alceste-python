@@ -1,7 +1,7 @@
 # Projet ARTISHOW 97
 
-### Convention du fichier de suivi :
-# Semaine x
+## Convention du fichier de suivi :
+### Semaine x
 - **Acteur1 (& Acteur2)**
     - tache 1 : ...
 - **Acteur3**
@@ -9,17 +9,21 @@
     
     etc ...
 
-# Semaine 0   
+### Semaine 0   
 - **Elias & Ange**
     - Compréhension du sujet : lecture des papiers sur méthode ALCESTE, classification de Reinert 
     - Installation de iramuteq 
     - Implémentation en python du prétraitement du texte
     - Le besoin de discuter du projet avec l'encadrante se fait ressentir
 
-- **Aristide & Candice**
+- **Aristide** 
+    - installation de Iramuteq et des bibliothèques 
+    - lecture du sujet et du début de la méthode ALCESTE 
+
+- **Candide**
     - ??? (absents)
 
-# Semaine 1 :
+### Semaine 1 :
 - **Ange**
     - Comprehension plus en profondeur de la méthode AFC
     - Commencer l'implémentation si possible
@@ -31,11 +35,11 @@
     - Recherche de corpus pertinent
         
 
-# Semaine 2 :
+### Semaine 2 :
 - **Ange**
     - Implémentation de méthode AFC en python
 
-# Idéés
+## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
 - Faire des résumés
