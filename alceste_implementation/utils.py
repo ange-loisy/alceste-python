@@ -30,6 +30,7 @@ def create_matrix(corpus):
     vectorizer = CountVectorizer(binary=False)
     X = vectorizer.fit_transform(corpus)
     M = pd.DataFrame(X.toarray(), columns=vectorizer.get_feature_names_out())
+    M.index = [f"texte n{i+1}" for i in range(M.shape[0])]
     return M
 
 

@@ -1,77 +1,96 @@
-import spacy
 import pandas as pd
-from sklearn.feature_extraction.text import CountVectorizer
-import matplotlib.pyplot as plt
 import numpy as np
+import prince
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from wordcloud import WordCloud
+from collections import Counter
+import utils  # Assurez-vous que utils contient bien create_matrix et clean_corpus
 
-# Charger le modèle spaCy pour le français
-nlp = spacy.load("fr_core_news_sm")
-
-def preprocess_text(text):
-    doc = nlp(text.lower())
-    tokens = [token.lemma_ for token in doc if not token.is_stop and token.is_alpha]
-    print(tokens)
-    return " ".join(tokens)
-
-
+# Charger et traiter le corpus
 corpus = [
-    "ara Les acteurs sociaux négocient le sens de l'intelligence artificielle dans la société.",
-    "ara ara La réglementation de l'IA par la Commission Européenne est un enjeu majeur.",
-    "Les entreprises technologiques investissent massivement dans l'innovation.",
-    "Le débat sur l'éthique de l'intelligence artificielle est complexe et multidimensionnel.",
-    "Les politiques publiques influencent les stratégies des organisations dans le domaine de l'IA.",
-    "Le caca est cuit.",
-    "L’objectif de l’ADS est d’étudier la proximité et les relations entre les éléments d’un ensemble, sous"
-    "forme d’arbres maximum : le nombre de liens entre deux items évoluant « comme le carré du nombre"
-    "de sommets » (Flament & Rouquette, 2003 : 88) [2], l’ADS cherche à réduire le nombre de ces liens"
-    "pour aboutir à « un graphe connexe et sans cycle » (Degenne & Vergès, 1973 : 473) [3]. L’arbre"
-    "maximum est donc l’arbre créé par les arêtes les plus fortes du graphique des relations totales. C’est"
-    "l’arbre le plus simple que l’on peut obtenir, mais c’est aussi le plus lourd (en termes d’information)."
+    "Les acteurs sociaux négocient le sens de l'intelligence artificielle dans la société, en tentant d'équilibrer les impératifs économiques, éthiques et culturels dans un contexte de transformation numérique accélérée.",
+    "La réglementation de l'IA par la Commission Européenne constitue un enjeu stratégique majeur, car elle doit concilier innovation technologique, protection des données personnelles et respect des droits fondamentaux.",
+    "Les entreprises technologiques investissent massivement dans l'innovation et le développement de solutions basées sur l'intelligence artificielle pour renforcer leur compétitivité sur un marché mondialisé, tout en adaptant leurs stratégies aux évolutions rapides du secteur.",
+    "Le débat sur l'éthique de l'intelligence artificielle reste complexe et multidimensionnel, mêlant des enjeux de responsabilité, de transparence et de contrôle social, et alimentant des discussions passionnées tant dans le monde académique que dans la sphère publique.",
+    "Les politiques publiques façonnent progressivement les stratégies des organisations dans le domaine de l'intelligence artificielle, en cherchant à instaurer des cadres légaux et normatifs qui encouragent l'innovation tout en préservant les valeurs démocratiques.",
+    "Les chercheurs en intelligence artificielle explorent de nouvelles méthodes pour optimiser les algorithmes d'apprentissage automatique, en intégrant des approches innovantes telles que l'apprentissage profond et les réseaux de neurones, pour résoudre des problèmes complexes.",
+    "Les universités et centres de recherche collaborent étroitement avec l'industrie afin de promouvoir des projets de recherche qui allient avancées technologiques et considérations éthiques, favorisant ainsi un développement responsable de l'IA.",
+    "Dans ce contexte, des conférences internationales et des ateliers spécialisés se multiplient, offrant une plateforme de dialogue entre chercheurs, décideurs politiques et acteurs économiques, et encourageant l'échange de bonnes pratiques.",
+    "Les enjeux de l’intelligence artificielle dans la médecine sont considérables : de l’aide au diagnostic à la robotique chirurgicale, les algorithmes permettent d’améliorer les soins et d’accélérer la recherche en biotechnologie.",
+    "Les véhicules autonomes représentent une autre application majeure de l’IA, nécessitant une réglementation adaptée et une validation rigoureuse des systèmes pour assurer la sécurité des usagers.",
+    "Les assistants vocaux et les modèles de langage évoluent rapidement, posant des questions sur la manipulation de l’information, la désinformation et la protection de la vie privée.",
+    "L'impact de l'intelligence artificielle sur le marché du travail suscite des inquiétudes et des débats : automatisation des tâches, suppression d'emplois, mais aussi création de nouvelles compétences et opportunités professionnelles.",
+    "Les gouvernements investissent dans des initiatives de formation pour préparer les citoyens aux métiers de demain, intégrant des cursus spécialisés en science des données et en intelligence artificielle.",
+    "L’intelligence artificielle générative, comme les modèles capables de créer du texte, des images ou de la musique, bouleverse le monde créatif et questionne la notion d’originalité et de droit d’auteur.",
+    "Des réglementations émergent à travers le monde pour encadrer l’IA, avec des approches variées : l’Europe mise sur la régulation stricte, tandis que d’autres pays privilégient une innovation plus libre.",
+    "L’utilisation de l’intelligence artificielle dans la finance transforme la gestion des risques, l’automatisation du trading et l’évaluation du crédit, entraînant des répercussions sur les marchés mondiaux.",
+    "L'IA est également au cœur des stratégies militaires, avec le développement de drones autonomes, de systèmes de cybersécurité intelligents et d’outils de surveillance avancés.",
+    "L'enseignement et la pédagogie évoluent grâce à l’IA : tutoriels intelligents, personnalisation des parcours d’apprentissage et analyse des performances des élèves sont en pleine expansion.",
+    "L’objectif de l’ADS est d’étudier la proximité et les relations entre les éléments d’un ensemble, sous forme d’arbres maximum : réduire le nombre de liens pour obtenir un graphe connexe et sans cycle, en se référant aux travaux de Flament & Rouquette (2003) et Degenne & Vergès (1973), ce qui permet d'identifier les structures sous-jacentes dans les réseaux sociaux et technologiques.",
+    "Parallèlement, des initiatives citoyennes et des ONG militent pour une utilisation éthique et transparente de l'intelligence artificielle, appelant à une participation accrue des citoyens dans la définition des politiques technologiques et à un contrôle renforcé des grandes entreprises du secteur.",
+    "Les médias jouent un rôle clé dans la perception de l'intelligence artificielle par le grand public, entre fascination pour ses avancées et inquiétudes face à ses dérives potentielles.",
+    "La question des biais algorithmiques reste un défi majeur : les modèles d’IA, entraînés sur des données biaisées, peuvent perpétuer des discriminations et amplifier des inégalités sociales.",
+    "Des efforts sont entrepris pour rendre les modèles plus transparents et explicables, en développant des techniques d'explicabilité de l'IA afin d'améliorer leur interprétabilité et leur acceptabilité.",
+    "L’IA quantique, encore à ses débuts, pourrait révolutionner le domaine en résolvant des problèmes actuellement inaccessibles aux ordinateurs classiques.",
+    "Enfin, l’intelligence artificielle et la créativité humaine s’entrelacent dans des collaborations inédites, où des artistes explorent de nouvelles formes d’expression à l’aide d’algorithmes génératifs."
 ]
 
-corpus_clean = [preprocess_text(doc) for doc in corpus]
+# 1) Transformer le corpus en matrice de cooccurrence
+M = utils.create_matrix(utils.clean_corpus("../corpus_litterature"))
+M = M.fillna(0).replace([np.inf, -np.inf], 0)
+M_filtered = M.loc[M.sum(axis=1) > 0, M.sum(axis=0) > 0]
 
-# Construction de la matrice document-terme 
-vectorizer = CountVectorizer(binary=False)  
-X = vectorizer.fit_transform(corpus_clean)
-M = pd.DataFrame(X.toarray(), columns=vectorizer.get_feature_names_out())
-print("Matrice document-terme :")
-print(M) # Bonne matrice d'occurence pour le corpus
+# 2) Appliquer l'AFC
+ca = prince.CA(n_components=2, random_state=42)
+ca.fit(M_filtered)
+col_coords = ca.column_coordinates(M_filtered)
 
+# 3) Fréquence des mots (pour la taille)
+word_frequencies = M_filtered.sum(axis=0)
+word_frequencies = word_frequencies / word_frequencies.max() * 300  # Échelle de taille
 
-#Etape de normalisation de la matrice, à debuguer
+# 4) Clustering pour les couleurs
+n_clusters = 4  # Nombre de groupes de mots
+kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
+kmeans.fit(col_coords)
+labels = kmeans.labels_
 
-# Normalisation sur les lignes
-row_sums = M.sum(axis=1)
-print ("row_sums", row_sums ,"fin")
-M_normalized_rows = M / row_sums
+# 5) Création du nuage de mots spatial
+fig, ax = plt.subplots(figsize=(12, 8))
+colors = [plt.cm.Paired(i / n_clusters) for i in labels]
 
-# Normalisation sur les colonnes
-col_sums = M_normalized_rows.sum(axis=0, )
-M_normalized = M_normalized_rows / col_sums
+for word, (x, y) in col_coords.iterrows():
+    ax.text(
+        x, y, word,
+        fontsize=word_frequencies[word] / 10,  # Ajuste le /10 si besoin
+        color=colors[labels[list(col_coords.index).index(word)]],
+        ha='center'
+    )
 
-# Calcul de la transposée multipliée par elle-même
-M_transposed_M = M_normalized.T @ M_normalized
+# -- Centrer le graphique autour de l'origine --
 
+# a) Forcer un ratio identique sur les axes
+ax.set_aspect('equal', adjustable='datalim')
 
-# Affichage graphique des résultats sur les deux axes principaux (à revoir)
-cov_matrix = np.cov(M_normalized)
-eigenvalues, eigenvectors = np.linalg.eig(cov_matrix)
-idx = np.argsort(eigenvalues)[::-1]
-top2_eigenvectors = eigenvectors[:, idx[:2]] # Deux plus grandes valeurs propres sélectionnées
-P = top2_eigenvectors.T @ M_normalized
-x_coords = P[0, :]
-y_coords = P[1, :]
-labels = vectorizer.get_feature_names_out() # Les mots du corpus distincts aprés prétraitement
+# b) Calculer l'enveloppe min/max
+x_min, x_max = col_coords[0].min(), col_coords[0].max()
+y_min, y_max = col_coords[1].min(), col_coords[1].max()
 
-plt.figure(figsize=(6, 6))
-plt.axhline(0, color='grey', linestyle='--')
-plt.axvline(0, color='grey', linestyle='--')
-plt.scatter(x_coords, y_coords, color='blue')
-for i, label in enumerate(labels):
-    plt.text(x_coords[i], y_coords[i], label, fontsize=12, ha='right') # On affiche chaque mot en ses coordonnées dans le plan
-plt.xlabel("Axe 1")
-plt.ylabel("Axe 2")
-plt.title("Projection des mots sur le plan factoriel principal")
+# c) Étendue max pour X et Y
+x_range = max(abs(x_min), abs(x_max))
+y_range = max(abs(y_min), abs(y_max))
+
+# d) Fixer les limites pour centrer sur 0
+ax.set_xlim(-x_range, x_range)
+ax.set_ylim(-y_range, y_range)
+
+# e) Tracer les axes pour visualiser l'origine
+ax.axhline(0, color='gray', linewidth=1)
+ax.axvline(0, color='gray', linewidth=1)
+
+ax.set_xlabel("Axe 1")
+ax.set_ylabel("Axe 2")
+ax.set_title("Nuage de mots positionné selon l'AFC (centré)")
 plt.show()
 
