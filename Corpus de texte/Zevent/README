@@ -1,0 +1,14 @@
+Données du Zevent 2022
+
+- viewers.json
+- donations.json
+
+Données du grafana, récoltées toutes les 5 min
+
+
+- irc.twitch.*.weechatlog
+Log du tchat. Deux chats spéciaux: 
+#zevent : uniquement utilisé pour le "concert", log incomplet commençant 1h après le début
+#zeventplays : twitchplayspokemon, mais avec le zevent
+
+Coupure de 45 min vers le début sur certains tchats suite à un restart sans auto-reconnect
