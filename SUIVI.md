@@ -41,7 +41,10 @@
 
 ### Semaine 3 :
 - **Ange**
-    - Finalisation de l'AFC par décomposition en valeur singulière dans alceste/test.py. Abandon de l'AFC  par décomposition en valeur propre car pb de dimension. 
+    - Finalisation de l'AFC par décomposition en valeur singulière dans alceste/test.py. Abandon de l'AFC  par décomposition en valeur propre car pb de dimension.
+
+- **Candide**
+    - Tentative de correction des problèmes d'affichage des mots, familiarisation avec l'algo d'alceste, correction de certaines typos d'annotation du code
 
 ## Idéés
 - Réfléchir à une version en 3D
