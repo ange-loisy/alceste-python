@@ -6,8 +6,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
-nlp = spacy.load("fr_core_news_lg")
-
+#nlp = spacy.load("fr_core_news_lg")
+nlp=spacy.load("fr_core_news_sm")
 def preprocess_text(text):
     doc = nlp(text.lower())
     tokens = [token.lemma_ for token in doc if not token.is_stop and token.is_alpha]

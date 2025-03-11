@@ -128,9 +128,11 @@ top2_eigenvectors = eigenvectors[:, idx[:2]] # Deux plus grandes valeurs propres
 
 # Ensure P is calculated correctly
 P = top2_eigenvectors.T @ M_normalized"""
-print(P_mots)
+
 x_coords = P_mots[0, :]
 y_coords = P_mots[1, :]
+print(x_coords)
+print(x_coords.shape,"eezdfe")
 labels = vectorizer.get_feature_names_out() # Les mots du corpus distincts après prétraitement
 
 plt.figure(figsize=(6, 6))

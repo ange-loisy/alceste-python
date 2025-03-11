@@ -1,10 +1,10 @@
 import pandas as pd
 import numpy as np
-import prince
+#import prince
 import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
-from wordcloud import WordCloud
-from collections import Counter
+#from wordcloud import WordCloud
+#from collections import Counter
 import utils  # Assurez-vous que utils contient bien create_matrix et clean_corpus
 
 # Charger et traiter le corpus
@@ -37,17 +37,36 @@ corpus = [
 ]
 
 # 1) Transformer le corpus en matrice de cooccurrence
-M = utils.create_matrix(utils.clean_corpus("../corpus_litterature"))
+M = utils.create_matrix([utils.preprocess_text(doc) for doc in corpus])
 M = M.fillna(0).replace([np.inf, -np.inf], 0)
 M_filtered = M.loc[M.sum(axis=1) > 0, M.sum(axis=0) > 0]
 
+# 2-bis) AFC + Normalisation manuelle
+
+# Normalisation sur les colonnes
+col_sums = M_filtered.sum(axis=0)
+M_normalized = M_filtered.div(col_sums, axis=1)
+M_normalized = M_normalized.astype(float)
+
+# 2. Décomposition en Valeurs Singulières (SVD)
+U, S, Vt = np.linalg.svd(M_normalized, full_matrices=False)
+
+# 3. Sélection des 2 premiers axes pour les mots (ligne de Vt)
+P_mots = Vt[:2, :]  # On prend les 2 premiers vecteurs propres des mots
+
 # 2) Appliquer l'AFC
-ca = prince.CA(n_components=2, random_state=42)
-ca.fit(M_filtered)
-col_coords = ca.column_coordinates(M_filtered)
+"""ca = prince.CA(n_components=2, random_state=42)
+ca.fit(M_filtered)  #méthode utilisant la librairie prince remplacée
+col_coords = ca.column_coordinates(M_filtered)"""
+col_coords = P_mots.T
+print(col_coords.shape, "shape")
+
+# Convertit col_coords to DataFrame
+col_coords_df = pd.DataFrame(col_coords, index=M_filtered.columns, columns=['Axe 1', 'Axe 2'])
+col_coords_df['Word'] = col_coords_df.index
 
 # 3) Fréquence des mots (pour la taille)
-word_frequencies = M_filtered.sum(axis=0)
+word_frequencies = M_normalized.sum(axis=0)
 word_frequencies = word_frequencies / word_frequencies.max() * 300  # Échelle de taille
 
 # 4) Clustering pour les couleurs
@@ -60,11 +79,11 @@ labels = kmeans.labels_
 fig, ax = plt.subplots(figsize=(12, 8))
 colors = [plt.cm.Paired(i / n_clusters) for i in labels]
 
-for word, (x, y) in col_coords.iterrows():
+for _, row in col_coords_df.iterrows():
     ax.text(
-        x, y, word,
-        fontsize=word_frequencies[word] / 10,  # Ajuste le /10 si besoin
-        color=colors[labels[list(col_coords.index).index(word)]],
+        row['Axe 1'], row['Axe 2'], row['Word'],
+        fontsize=word_frequencies[row['Word']] / 10,  # Ajuste le /10 si besoin
+        color=colors[labels[list(col_coords_df.index).index(row['Word'])]],
         ha='center'
     )
 
@@ -74,8 +93,8 @@ for word, (x, y) in col_coords.iterrows():
 ax.set_aspect('equal', adjustable='datalim')
 
 # b) Calculer l'enveloppe min/max
-x_min, x_max = col_coords[0].min(), col_coords[0].max()
-y_min, y_max = col_coords[1].min(), col_coords[1].max()
+x_min, x_max = col_coords_df['Axe 1'].min(), col_coords_df['Axe 1'].max()
+y_min, y_max = col_coords_df['Axe 2'].min(), col_coords_df['Axe 2'].max()
 
 # c) Étendue max pour X et Y
 x_range = max(abs(x_min), abs(x_max))
@@ -93,4 +112,3 @@ ax.set_xlabel("Axe 1")
 ax.set_ylabel("Axe 2")
 ax.set_title("Nuage de mots positionné selon l'AFC (centré)")
 plt.show()
-

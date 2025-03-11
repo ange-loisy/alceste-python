@@ -37,7 +37,11 @@
 
 ### Semaine 2 :
 - **Ange**
-    - Implémentation de méthode AFC en python
+    - Implémentation de méthode AFC en python, dilemme concernant quelle AFC choisir.
+
+### Semaine 3 :
+- **Ange**
+    - Finalisation de l'AFC par décomposition en valeur singulière dans alceste/test.py. Abandon de l'AFC  par décomposition en valeur propre car pb de dimension. 
 
 ## Idéés
 - Réfléchir à une version en 3D
