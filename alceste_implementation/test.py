@@ -37,14 +37,16 @@ corpus = [
 ]
 
 # 1) Transformer le corpus en matrice de cooccurrence
-M = utils.create_matrix(utils.clean_corpus("../corpus_litterature"))
+M = utils.create_matrix([utils.preprocess_text(text) for text in corpus])
 M = M.fillna(0).replace([np.inf, -np.inf], 0)
 M_filtered = M.loc[M.sum(axis=1) > 0, M.sum(axis=0) > 0]
 
 # 2) Appliquer l'AFC
 ca = prince.CA(n_components=2, random_state=42)
+print(ca)
 ca.fit(M_filtered)
 col_coords = ca.column_coordinates(M_filtered)
+print(col_coords)
 
 # 3) Fréquence des mots (pour la taille)
 word_frequencies = M_filtered.sum(axis=0)

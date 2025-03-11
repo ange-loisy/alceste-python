@@ -15,24 +15,22 @@ def preprocess_text(text):
 
 
 def clean_corpus(folder):
-    corpus = []
+    corpus_clean = []
     for filename in os.listdir(folder):
         file_path = os.path.join(folder, filename)
-
         if filename.endswith(".txt"):
             with open(file_path, "r", encoding="utf-8") as file:
-                lines = file.read().split("\n")
-                corpus.extend([line for line in lines if len(line) > 0])  
-    corpus_clean = [preprocess_text(doc) for doc in corpus]
+                text = file.read() 
+                processed_text = preprocess_text(text)
+                corpus_clean.append(processed_text)
+    print(corpus_clean)
     return corpus_clean
 
 def create_matrix(corpus):
     vectorizer = CountVectorizer(binary=False)
     X = vectorizer.fit_transform(corpus)
     M = pd.DataFrame(X.toarray(), columns=vectorizer.get_feature_names_out())
-    M.index = [f"texte n{i+1}" for i in range(M.shape[0])]
     return M
-
 
 
 def normalisation_sinkhorn_knopp(M, max_iter=40, tol=1e-6):
