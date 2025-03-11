@@ -58,12 +58,19 @@ P_mots = Vt[:2, :]  # On prend les 2 premiers vecteurs propres des mots
 """ca = prince.CA(n_components=2, random_state=42)
 ca.fit(M_filtered)  #méthode utilisant la librairie prince remplacée
 col_coords = ca.column_coordinates(M_filtered)"""
-col_coords = P_mots.T
-print(col_coords.shape, "shape")
+xy_random = P_mots.T
+from sklearn.preprocessing import StandardScaler
 
+# ✅ Normalisation des coordonnées
+scaler = StandardScaler()
+col_coords = scaler.fit_transform(xy_random)  # xy_coords = matrice des coordonnées x,y
+
+print(col_coords.shape, "shape")
+print(col_coords)
 # Convertit col_coords to DataFrame
 col_coords_df = pd.DataFrame(col_coords, index=M_filtered.columns, columns=['Axe 1', 'Axe 2'])
 col_coords_df['Word'] = col_coords_df.index
+
 
 # 3) Fréquence des mots (pour la taille)
 word_frequencies = M_normalized.sum(axis=0)
@@ -87,7 +94,6 @@ for _, row in col_coords_df.iterrows():
         ha='center'
     )
 
-# -- Centrer le graphique autour de l'origine --
 
 # a) Forcer un ratio identique sur les axes
 ax.set_aspect('equal', adjustable='datalim')
@@ -112,3 +118,4 @@ ax.set_xlabel("Axe 1")
 ax.set_ylabel("Axe 2")
 ax.set_title("Nuage de mots positionné selon l'AFC (centré)")
 plt.show()
+
