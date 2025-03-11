@@ -39,6 +39,10 @@
 - **Ange**
     - Implémentation de méthode AFC en python, dilemme concernant quelle AFC choisir.
 
+- **Aristide**
+    - relecture de la méthode Alceste et meilleure Compréhension
+    - implémentation des méthodes de normalisation
+
 ### Semaine 3 :
 - **Ange**
     - Finalisation de l'AFC par décomposition en valeur singulière dans alceste/test.py. Abandon de l'AFC  par décomposition en valeur propre car pb de dimension.
