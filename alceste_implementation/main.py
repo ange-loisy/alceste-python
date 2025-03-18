@@ -2,7 +2,12 @@ import utils
 import argparse
 
 def main(args):
-    utils.create_matrix(utils.clean_corpus(args.input))
+    folder_path = "../corpus_litterature"
+    corpus = utils.clean_corpus(folder_path)
+    data = utils.create_matrix(corpus)
+
+    F, G, col_sums = utils.calc_afc(data)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
