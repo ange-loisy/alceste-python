@@ -50,6 +50,15 @@
 - **Candide**
     - Tentative de correction des problèmes d'affichage des mots, familiarisation avec l'algo d'alceste, correction de certaines typos d'annotation du code
 
+- **Aristide**
+    - installation des corpus de texte sur le git 
+    - identification des axes principaux : détermination des axes qui expliquent le mieux la variance
+
+### Semaine 4 : 
+
+- **Aristide**
+    - Détection des groupes potentiels : détection des groupes d'UCE proches
+
 ## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
