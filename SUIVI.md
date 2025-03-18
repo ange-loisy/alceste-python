@@ -59,6 +59,10 @@
 - **Aristide**
     - Détection des groupes potentiels : détection des groupes d'UCE proches
 
+- **Candide**
+    - Familiarisation avec la librairie Prince + lecture (enfin) du papier sur Alceste. Tentative de modification des variables du fichier test.py -> quelques améliorations et meilleure compréhension mais le problème est toujours pas réglé (il viendrait des dépendances ? dans ce cas problèmes -> il va falloir modifier le planning)
+
+
 ## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
