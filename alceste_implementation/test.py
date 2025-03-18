@@ -46,7 +46,7 @@ M_normalized = M_filtered.div(col_sums, axis=1)
 M_normalized = M_normalized.astype(float)
 
 # 2) Décomposition en Valeurs Singulières (SVD)
-U, S, Vt = np.linalg.svd(M_normalized, full_matrices=False)
+U, S, Vt = np.linalg.svd(M_normalized, full_matrices=True)
 
 # 3) Sélection des 2 premiers axes pour les mots (ligne de Vt)
 P_mots = Vt[:2, :]  # On prend les 2 premiers vecteurs propres des mots
@@ -71,7 +71,7 @@ col_coords_df['Word'] = col_coords_df.index
 
 # 5) Fréquence des mots (pour la taille)
 word_frequencies = M_normalized.sum(axis=0)
-word_frequencies = word_frequencies / word_frequencies.max() * 300  # Échelle de taille
+word_frequencies = word_frequencies / word_frequencies.max() * 10  # Échelle de taille
 
 # 6) Clustering pour les couleurs
 n_clusters = 4  # Nombre de groupes de mots
@@ -80,13 +80,13 @@ kmeans.fit(col_coords)
 labels = kmeans.labels_
 
 # 7) Création du nuage de mots spatial
-fig, ax = plt.subplots(figsize=(12, 8))
+fig, ax = plt.subplots(figsize=(32, 18))
 colors = [plt.cm.Paired(i / n_clusters) for i in labels]
 
 for _, row in col_coords_df.iterrows():
     ax.text(
         row['Axe 1'], row['Axe 2'], row['Word'],
-        fontsize=word_frequencies[row['Word']] / 10,  # Ajuste le /10 si besoin
+        fontsize=word_frequencies[row['Word']] / 2,  # Ajuste le /10 si besoin
         color=colors[labels[list(col_coords_df.index).index(row['Word'])]],
         ha='center'
     )
