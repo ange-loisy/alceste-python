@@ -46,7 +46,7 @@ def calc_afc(data):
     G = Vt.T * D
     return F, G, col_sums
 
-folder_path = "../corpus_litterature"
+"""folder_path = "../corpus_litterature"
 corpus = clean_corpus(folder_path)
 data = create_matrix(corpus)
 
@@ -71,3 +71,4 @@ ax.set_ylabel("Facteur 2")
 ax.set_title("Représentation des mots selon l'AFC")
 
 plt.show()
+"""
