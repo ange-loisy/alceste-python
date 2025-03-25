@@ -8,6 +8,8 @@ from adjustText import adjust_text
 #from collections import Counter
 import utils  # Assurez-vous que utils contient bien create_matrix et clean_corpus
 
+affiche_v2 = 2 #Entier qui permet décider de la version que l'on souhaite afficher : 0 = version de prince, 1 = version de utils, 2 = les deux
+
 corpus = [
     "Les acteurs sociaux négocient le sens de l'intelligence artificielle dans la société, en tentant d'équilibrer les impératifs économiques, éthiques et culturels dans un contexte de transformation numérique accélérée.",
     "La réglementation de l'IA par la Commission Européenne constitue un enjeu stratégique majeur, car elle doit concilier innovation technologique, protection des données personnelles et respect des droits fondamentaux.",
@@ -93,51 +95,41 @@ for _, row in col_coords_df.iterrows():
 
 # 8) Affichage du graphe bleu
 
-# Forcer un ratio identique sur les axes
-ax.set_aspect('equal', adjustable='datalim')
-
-# Calculer l'enveloppe min/max
-x_min, x_max = col_coords_df['Axe 1'].min(), col_coords_df['Axe 1'].max()
-y_min, y_max = col_coords_df['Axe 2'].min(), col_coords_df['Axe 2'].max()
-
-# Définition des axes et traçage du graph
-x_range = max(abs(x_min), abs(x_max))
-y_range = max(abs(y_min), abs(y_max))
-ax.set_xlim(-x_range, x_range)
-ax.set_ylim(-y_range, y_range)
-
-ax.axhline(0, color='gray', linewidth=1)
-ax.axvline(0, color='gray', linewidth=1)
-
-ax.set_xlabel("Axe 1")
-ax.set_ylabel("Axe 2")
-ax.set_title("Nuage de mots positionné selon l'AFC (centré)")
-plt.show()
+if affiche_v2 == 0 | affiche_v2 == 2 : 
+    # Forcer un ratio identique sur les axes
+    ax.set_aspect('equal', adjustable='datalim')
+    # Calculer l'enveloppe min/max
+    x_min, x_max = col_coords_df['Axe 1'].min(), col_coords_df['Axe 1'].max()
+    y_min, y_max = col_coords_df['Axe 2'].min(), col_coords_df['Axe 2'].max()
+    # Définition des axes et traçage du graph
+    x_range = max(abs(x_min), abs(x_max))
+    y_range = max(abs(y_min), abs(y_max))
+    ax.set_xlim(-x_range, x_range)
+    ax.set_ylim(-y_range, y_range)
+    ax.axhline(0, color='gray', linewidth=1)
+    ax.axvline(0, color='gray', linewidth=1)
+    ax.set_xlabel("Axe 1")
+    ax.set_ylabel("Axe 2")
+    ax.set_title("Nuage de mots positionné selon l'AFC (centré)")
+    plt.show()
 
 # 9) Affichage du graphe noir
 
-folder_path = "../corpus_litterature"
-corpus = utils.clean_corpus(folder_path)
-data = utils.create_matrix(corpus)
-
-F, G, col_sums = utils.calc_afc(data)
-
-top_n = 50
-top_indices = col_sums.nlargest(top_n).index
-top_G = G[:len(top_indices), :2]  
-
-x_coords, y_coords = top_G[:, 0], top_G[:, 1]
-labels = top_indices
-
-fig, ax = plt.subplots(figsize=(10, 8))
-ax.scatter(x_coords, y_coords, alpha=0)
-
-texts = [ax.text(x, y, label, fontsize=12) for x, y, label in zip(x_coords, y_coords, labels)]
-
-adjust_text(texts, arrowprops=dict(arrowstyle="-", color="gray", lw=0.5))
-
-ax.set_xlabel("Facteur 1")
-ax.set_ylabel("Facteur 2")
-ax.set_title("Représentation des mots selon l'AFC")
-
-plt.show()
+if affiche_v2 == 1 | affiche_v2 == 2 :
+    folder_path = "../corpus_litterature"
+    corpus = utils.clean_corpus(folder_path)
+    data = utils.create_matrix(corpus)
+    F, G, col_sums = utils.calc_afc(data)
+    top_n = 50
+    top_indices = col_sums.nlargest(top_n).index
+    top_G = G[:len(top_indices), :2]  
+    x_coords, y_coords = top_G[:, 0], top_G[:, 1]
+    labels = top_indices
+    fig, ax = plt.subplots(figsize=(10, 8))
+    ax.scatter(x_coords, y_coords, alpha=0)
+    texts = [ax.text(x, y, label, fontsize=12) for x, y, label in zip(x_coords, y_coords, labels)]
+    adjust_text(texts, arrowprops=dict(arrowstyle="-", color="gray", lw=0.5))
+    ax.set_xlabel("Facteur 1")
+    ax.set_ylabel("Facteur 2")
+    ax.set_title("Représentation des mots selon l'AFC")
+    plt.show()
