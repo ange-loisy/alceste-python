@@ -3,6 +3,7 @@ import numpy as np
 import prince
 import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
+from adjustText import adjust_text
 #from wordcloud import WordCloud
 #from collections import Counter
 import utils  # Assurez-vous que utils contient bien create_matrix et clean_corpus
@@ -52,9 +53,9 @@ U, S, Vt = np.linalg.svd(M_normalized, full_matrices=True)
 P_mots = Vt[:2, :]  # On prend les 2 premiers vecteurs propres des mots
 
 # 4) Appliquer l'AFC
-#ca = prince.CA(n_components=2, random_state=42)
-#ca.fit(M_filtered)  #méthode utilisant la librairie prince remplacée
-#col_coords = ca.column_coordinates(M_filtered)
+ca = prince.CA(n_components=2, random_state=42)
+ca.fit(M_filtered)  #méthode utilisant la librairie prince remplacée
+col_coords = ca.column_coordinates(M_filtered)
 xy_random = P_mots.T
 from sklearn.preprocessing import StandardScaler
 
@@ -90,7 +91,7 @@ for _, row in col_coords_df.iterrows():
         ha='center'
     )
 
-# 8) Affichage
+# 8) Affichage du graphe bleu
 
 # Forcer un ratio identique sur les axes
 ax.set_aspect('equal', adjustable='datalim')
@@ -113,3 +114,30 @@ ax.set_ylabel("Axe 2")
 ax.set_title("Nuage de mots positionné selon l'AFC (centré)")
 plt.show()
 
+# 9) Affichage du graphe noir
+
+folder_path = "../corpus_litterature"
+corpus = utils.clean_corpus(folder_path)
+data = utils.create_matrix(corpus)
+
+F, G, col_sums = utils.calc_afc(data)
+
+top_n = 50
+top_indices = col_sums.nlargest(top_n).index
+top_G = G[:len(top_indices), :2]  
+
+x_coords, y_coords = top_G[:, 0], top_G[:, 1]
+labels = top_indices
+
+fig, ax = plt.subplots(figsize=(10, 8))
+ax.scatter(x_coords, y_coords, alpha=0)
+
+texts = [ax.text(x, y, label, fontsize=12) for x, y, label in zip(x_coords, y_coords, labels)]
+
+adjust_text(texts, arrowprops=dict(arrowstyle="-", color="gray", lw=0.5))
+
+ax.set_xlabel("Facteur 1")
+ax.set_ylabel("Facteur 2")
+ax.set_title("Représentation des mots selon l'AFC")
+
+plt.show()
