@@ -64,9 +64,8 @@ from sklearn.preprocessing import StandardScaler
 # ✅ Normalisation des coordonnées
 scaler = StandardScaler()
 col_coords = scaler.fit_transform(xy_random)  # xy_coords = matrice des coordonnées x,y
-
-print(col_coords.shape, "shape")
-print(col_coords)
+#print(xy_random,"fin xy")
+#print(col_coords)
 # Convertit col_coords to DataFrame
 col_coords_df = pd.DataFrame(col_coords, index=M_filtered.columns, columns=['Axe 1', 'Axe 2'])
 col_coords_df['Word'] = col_coords_df.index
@@ -81,7 +80,7 @@ n_clusters = 4  # Nombre de groupes de mots
 kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
 kmeans.fit(col_coords)
 labels = kmeans.labels_
-
+print(labels)
 # 5) Création du nuage de mots spatial
 fig, ax = plt.subplots(figsize=(12, 8))
 colors = [plt.cm.Paired(i / n_clusters) for i in labels]
