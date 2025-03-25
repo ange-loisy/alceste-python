@@ -8,7 +8,7 @@ from adjustText import adjust_text
 #from collections import Counter
 import utils  # Assurez-vous que utils contient bien create_matrix et clean_corpus
 
-affiche_v2 = 2 #Entier qui permet décider de la version que l'on souhaite afficher : 0 = version de prince, 1 = version de utils, 2 = les deux
+affiche_version = False #Booléen qui permet de choisir la version de l'AFC à afficher : False = version Prince, True = version utils
 
 corpus = [
     "Les acteurs sociaux négocient le sens de l'intelligence artificielle dans la société, en tentant d'équilibrer les impératifs économiques, éthiques et culturels dans un contexte de transformation numérique accélérée.",
@@ -95,7 +95,7 @@ for _, row in col_coords_df.iterrows():
 
 # 8) Affichage du graphe bleu
 
-if affiche_v2 == 0 | affiche_v2 == 2 : 
+if not(affiche_version) : 
     # Forcer un ratio identique sur les axes
     ax.set_aspect('equal', adjustable='datalim')
     # Calculer l'enveloppe min/max
@@ -115,7 +115,7 @@ if affiche_v2 == 0 | affiche_v2 == 2 :
 
 # 9) Affichage du graphe noir
 
-if affiche_v2 == 1 | affiche_v2 == 2 :
+if affiche_version :
     folder_path = "../corpus_litterature"
     corpus = utils.clean_corpus(folder_path)
     data = utils.create_matrix(corpus)
