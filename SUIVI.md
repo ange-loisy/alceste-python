@@ -62,6 +62,11 @@
 - **Candide**
     - Familiarisation avec la librairie Prince + lecture (enfin) du papier sur Alceste. Tentative de modification des variables du fichier test.py -> quelques améliorations et meilleure compréhension mais le problème est toujours pas réglé (il viendrait des dépendances ? dans ce cas problèmes -> il va falloir modifier le planning)
 
+### Semaine 5 :
+
+- **Candide**
+    - Continuation de la recherche de bugs avec Ange, modifications de paramètres, et gestion de l'affichage sur un fichier à part test_candide.py (obsolète maintenant)
+
 
 ## Idéés
 - Réfléchir à une version en 3D
