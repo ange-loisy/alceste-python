@@ -67,6 +67,9 @@
 - **Candide**
     - Continuation de la recherche de bugs avec Ange, modifications de paramètres, et gestion de l'affichage sur un fichier à part test_candide.py (obsolète maintenant)
 
+- **Ange**
+    - Déveveloppement et finalisation de deux méthodes d'AFC différentes avec Candide. Résultats finaux pertinents, mais différents selon les 2 méthodes utilisées dans test.py
+
 
 ## Idéés
 - Réfléchir à une version en 3D
