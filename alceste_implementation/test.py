@@ -1,13 +1,12 @@
 import pandas as pd
 import numpy as np
-#import prince
+import prince
 import matplotlib.pyplot as plt
 from sklearn.cluster import KMeans
 #from wordcloud import WordCloud
 #from collections import Counter
 import utils  # Assurez-vous que utils contient bien create_matrix et clean_corpus
 
-# Charger et traiter le corpus
 corpus = [
     "Les acteurs sociaux négocient le sens de l'intelligence artificielle dans la société, en tentant d'équilibrer les impératifs économiques, éthiques et culturels dans un contexte de transformation numérique accélérée.",
     "La réglementation de l'IA par la Commission Européenne constitue un enjeu stratégique majeur, car elle doit concilier innovation technologique, protection des données personnelles et respect des droits fondamentaux.",
@@ -41,27 +40,25 @@ M = utils.create_matrix([utils.preprocess_text(doc) for doc in corpus])
 M = M.fillna(0).replace([np.inf, -np.inf], 0)
 M_filtered = M.loc[M.sum(axis=1) > 0, M.sum(axis=0) > 0]
 
-# 2-bis) AFC + Normalisation manuelle
-
 # Normalisation sur les colonnes
 col_sums = M_filtered.sum(axis=0)
 M_normalized = M_filtered.div(col_sums, axis=1)
 M_normalized = M_normalized.astype(float)
 
-# 2. Décomposition en Valeurs Singulières (SVD)
-U, S, Vt = np.linalg.svd(M_normalized, full_matrices=False)
+# 2) Décomposition en Valeurs Singulières (SVD)
+U, S, Vt = np.linalg.svd(M_normalized, full_matrices=True)
 
-# 3. Sélection des 2 premiers axes pour les mots (ligne de Vt)
+# 3) Sélection des 2 premiers axes pour les mots (ligne de Vt)
 P_mots = Vt[:2, :]  # On prend les 2 premiers vecteurs propres des mots
 
-# 2) Appliquer l'AFC
-"""ca = prince.CA(n_components=2, random_state=42)
+# 4) Appliquer l'AFC
+ca = prince.CA(n_components=2, random_state=42)
 ca.fit(M_filtered)  #méthode utilisant la librairie prince remplacée
-col_coords = ca.column_coordinates(M_filtered)"""
+col_coords = ca.column_coordinates(M_filtered)
 xy_random = P_mots.T
 from sklearn.preprocessing import StandardScaler
 
-# ✅ Normalisation des coordonnées
+# Normalisation des coordonnées
 scaler = StandardScaler()
 col_coords = scaler.fit_transform(xy_random)  # xy_coords = matrice des coordonnées x,y
 #print(xy_random,"fin xy")
@@ -71,11 +68,11 @@ col_coords_df = pd.DataFrame(col_coords, index=M_filtered.columns, columns=['Axe
 col_coords_df['Word'] = col_coords_df.index
 
 
-# 3) Fréquence des mots (pour la taille)
+# 5) Fréquence des mots (pour la taille)
 word_frequencies = M_normalized.sum(axis=0)
-word_frequencies = word_frequencies / word_frequencies.max() * 300  # Échelle de taille
+word_frequencies = word_frequencies / word_frequencies.max() * 10  # Échelle de taille
 
-# 4) Clustering pour les couleurs
+# 6) Clustering pour les couleurs
 n_clusters = 4  # Nombre de groupes de mots
 kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
 kmeans.fit(col_coords)
@@ -88,28 +85,26 @@ colors = [plt.cm.Paired(i / n_clusters) for i in labels]
 for _, row in col_coords_df.iterrows():
     ax.text(
         row['Axe 1'], row['Axe 2'], row['Word'],
-        fontsize=word_frequencies[row['Word']] / 10,  # Ajuste le /10 si besoin
+        fontsize=word_frequencies[row['Word']] / 2,  # Ajuste le /10 si besoin
         color=colors[labels[list(col_coords_df.index).index(row['Word'])]],
         ha='center'
     )
 
+# 8) Affichage
 
-# a) Forcer un ratio identique sur les axes
+# Forcer un ratio identique sur les axes
 ax.set_aspect('equal', adjustable='datalim')
 
-# b) Calculer l'enveloppe min/max
+# Calculer l'enveloppe min/max
 x_min, x_max = col_coords_df['Axe 1'].min(), col_coords_df['Axe 1'].max()
 y_min, y_max = col_coords_df['Axe 2'].min(), col_coords_df['Axe 2'].max()
 
-# c) Étendue max pour X et Y
+# Définition des axes et traçage du graph
 x_range = max(abs(x_min), abs(x_max))
 y_range = max(abs(y_min), abs(y_max))
-
-# d) Fixer les limites pour centrer sur 0
 ax.set_xlim(-x_range, x_range)
 ax.set_ylim(-y_range, y_range)
 
-# e) Tracer les axes pour visualiser l'origine
 ax.axhline(0, color='gray', linewidth=1)
 ax.axvline(0, color='gray', linewidth=1)
 

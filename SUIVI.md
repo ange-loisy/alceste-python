@@ -39,9 +39,29 @@
 - **Ange**
     - Implémentation de méthode AFC en python, dilemme concernant quelle AFC choisir.
 
+- **Aristide**
+    - relecture de la méthode Alceste et meilleure Compréhension
+    - implémentation des méthodes de normalisation
+
 ### Semaine 3 :
 - **Ange**
-    - Finalisation de l'AFC par décomposition en valeur singulière dans alceste/test.py. Abandon de l'AFC  par décomposition en valeur propre car pb de dimension. 
+    - Finalisation de l'AFC par décomposition en valeur singulière dans alceste/test.py. Abandon de l'AFC  par décomposition en valeur propre car pb de dimension.
+
+- **Candide**
+    - Tentative de correction des problèmes d'affichage des mots, familiarisation avec l'algo d'alceste, correction de certaines typos d'annotation du code
+
+- **Aristide**
+    - installation des corpus de texte sur le git 
+    - identification des axes principaux : détermination des axes qui expliquent le mieux la variance
+
+### Semaine 4 : 
+
+- **Aristide**
+    - Détection des groupes potentiels : détection des groupes d'UCE proches
+
+- **Candide**
+    - Familiarisation avec la librairie Prince + lecture (enfin) du papier sur Alceste. Tentative de modification des variables du fichier test.py -> quelques améliorations et meilleure compréhension mais le problème est toujours pas réglé (il viendrait des dépendances ? dans ce cas problèmes -> il va falloir modifier le planning)
+
 
 ## Idéés
 - Réfléchir à une version en 3D
