@@ -39,6 +39,9 @@
 - **Ange**
     - Implémentation de méthode AFC en python, dilemme concernant quelle AFC choisir.
 
+- **Elias**
+    - Compréhension du papier Alceste, recherche concernant l'AFC.
+
 - **Aristide**
     - relecture de la méthode Alceste et meilleure Compréhension
     - implémentation des méthodes de normalisation
@@ -46,6 +49,9 @@
 ### Semaine 3 :
 - **Ange**
     - Finalisation de l'AFC par décomposition en valeur singulière dans alceste/test.py. Abandon de l'AFC  par décomposition en valeur propre car pb de dimension.
+
+- **Elias**
+    - Recherche sur les possibilités de se separer de spacy et autres bibliothèques : abandon de l'idée car trop volumineux.
 
 - **Candide**
     - Tentative de correction des problèmes d'affichage des mots, familiarisation avec l'algo d'alceste, correction de certaines typos d'annotation du code
@@ -59,8 +65,14 @@
 - **Aristide**
     - Détection des groupes potentiels : détection des groupes d'UCE proches
 
+- **Elias**
+    - Implémentation d'une nouvelle méthode d'AFC, test de calc_afc
+
 - **Candide**
-    - Familiarisation avec la librairie Prince + lecture (enfin) du papier sur Alceste. Tentative de modification des variables du fichier test.py -> quelques améliorations et meilleure compréhension mais le problème est toujours pas réglé (il viendrait des dépendances ? dans ce cas problèmes -> il va falloir modifier le planning)
+    - Familiarisation avec la librairie Prince + lecture du papier sur Alceste. Tentative de modification des variables du fichier test.py -> quelques améliorations et meilleure compréhension mais le problème est toujours pas réglé (il viendrait des dépendances ? dans ce cas problèmes -> il va falloir modifier le planning)
+
+- **Ange**
+    - En déplacement personnel, absent toute la semaine. Néanmoins des échanges avec le reste du groupe sur quelles types d'AFC privilégier.
 
 ### Semaine 5 :
 
@@ -69,6 +81,22 @@
 
 - **Ange**
     - Déveveloppement et finalisation de deux méthodes d'AFC différentes avec Candide. Résultats finaux pertinents, mais différents selon les 2 méthodes utilisées dans test.py
+
+- **Aristide**
+    - Nettoyage des données : suppression des données inutiles, tokenisation, suppression des stop words
+
+### Semaine 6 :
+
+- **Ange**
+    - Création d'une interface capable de laisser à l'utilisateur le choix de l'AFC à utiliser pour visualiser son corpus.
+
+- **Candide**
+    - Tentative d'installation d'Iramuteq pour vérifier les résultats obtenus, lecture de l'extrèmement longue documentation. Réelle prise de conscience de l'enjeu du projet.
+    - Renseignement sur la thèse de Jean Philippe Fauconnier, qui a travaillé sur le jeu Cemantix : permettant de vectoriser des suites de caractères.
+
+- **Aristide**
+    - Dans la continuité des choses faites la semaine dernière car quelques difficultés rencontrées : nettoyage des données 
+### Semaine 7 :
 
 
 ## Idéés
