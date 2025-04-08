@@ -82,6 +82,12 @@
 - **Ange**
     - Déveveloppement et finalisation de deux méthodes d'AFC différentes avec Candide. Résultats finaux pertinents, mais différents selon les 2 méthodes utilisées dans test.py
 
+### Semaine 6 :
+
+- **Ange**
+    - Création d'une interface capable de laisser à l'utilisateur le choix de l'AFC à utiliser pour visualiser son corpus.
+
+### Semaine 7 :
 
 
 ## Idéés
