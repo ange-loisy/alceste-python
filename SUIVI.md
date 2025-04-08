@@ -82,11 +82,20 @@
 - **Ange**
     - Déveveloppement et finalisation de deux méthodes d'AFC différentes avec Candide. Résultats finaux pertinents, mais différents selon les 2 méthodes utilisées dans test.py
 
+- **Aristide**
+    - Nettoyage des données : suppression des données inutiles, tokenisation, suppression des stop words
+
 ### Semaine 6 :
 
 - **Ange**
     - Création d'une interface capable de laisser à l'utilisateur le choix de l'AFC à utiliser pour visualiser son corpus.
 
+- **Candide**
+    - Tentative d'installation d'Iramuteq pour vérifier les résultats obtenus, lecture de l'extrèmement longue documentation. Réelle prise de conscience de l'enjeu du projet.
+    - Renseignement sur la thèse de Jean Philippe Fauconnier, qui a travaillé sur le jeu Cemantix : permettant de vectoriser des suites de caractères.
+
+- **Aristide**
+    - Dans la continuité des choses faites la semaine dernière car quelques difficultés rencontrées : nettoyage des données 
 ### Semaine 7 :
 - **Ange et Elias**
     - Prétraitement FONCTIONNEL du corpus sur les textes de l'IA, et du crawl du zevent, et push pour une premiere version de l'app (app.py). On peut dorénavant choisir quel corpus traiter dans une fenetre.
