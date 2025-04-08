@@ -87,6 +87,10 @@
 - **Ange**
     - Création d'une interface capable de laisser à l'utilisateur le choix de l'AFC à utiliser pour visualiser son corpus.
 
+- **Candide**
+    - Tentative d'installation d'Iramuteq pour vérifier les résultats obtenus, lecture de l'extrèmement longue documentation. Réelle prise de conscience de l'enjeu du projet.
+    - Renseignement sur la thèse de Jean Philippe Fauconnier, qui a travaillé sur le jeu Cemantix : permettant de vectoriser des suites de caractères.
+
 ### Semaine 7 :
 
 
