@@ -7,7 +7,7 @@ from adjustText import adjust_text
 #from wordcloud import WordCloud
 #from collections import Counter
 import utils  # Assurez-vous que utils contient bien create_matrix et clean_corpus
-
+import time
 corpus = [
     "Les acteurs sociaux négocient le sens de l'intelligence artificielle dans la société, en tentant d'équilibrer les impératifs économiques, éthiques et culturels dans un contexte de transformation numérique accélérée.",
     "La réglementation de l'IA par la Commission Européenne constitue un enjeu stratégique majeur, car elle doit concilier innovation technologique, protection des données personnelles et respect des droits fondamentaux.",

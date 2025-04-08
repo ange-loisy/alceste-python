@@ -88,11 +88,13 @@
     - Création d'une interface capable de laisser à l'utilisateur le choix de l'AFC à utiliser pour visualiser son corpus.
 
 ### Semaine 7 :
-
+- **Ange et Elias**
+    - Prétraitement FONCTIONNEL du corpus sur les textes de l'IA, et du crawl du zevent, et push pour une premiere version de l'app (app.py). On peut dorénavant choisir quel corpus traiter dans une fenetre.
 
 ## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
 - Faire des résumés
+- Mettre en place le dendogramme
 
 
