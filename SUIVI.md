@@ -60,7 +60,10 @@
     - Détection des groupes potentiels : détection des groupes d'UCE proches
 
 - **Candide**
-    - Familiarisation avec la librairie Prince + lecture (enfin) du papier sur Alceste. Tentative de modification des variables du fichier test.py -> quelques améliorations et meilleure compréhension mais le problème est toujours pas réglé (il viendrait des dépendances ? dans ce cas problèmes -> il va falloir modifier le planning)
+    - Familiarisation avec la librairie Prince + lecture du papier sur Alceste. Tentative de modification des variables du fichier test.py -> quelques améliorations et meilleure compréhension mais le problème est toujours pas réglé (il viendrait des dépendances ? dans ce cas problèmes -> il va falloir modifier le planning)
+
+- **Ange**
+    - En déplacement personnel, absent toute la semaine. Néanmoins des échanges avec le reste du groupe sur quelles types d'AFC privilégier.
 
 ### Semaine 5 :
 
@@ -69,6 +72,7 @@
 
 - **Ange**
     - Déveveloppement et finalisation de deux méthodes d'AFC différentes avec Candide. Résultats finaux pertinents, mais différents selon les 2 méthodes utilisées dans test.py
+
 
 
 ## Idéés
