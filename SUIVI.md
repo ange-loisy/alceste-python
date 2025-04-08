@@ -39,6 +39,9 @@
 - **Ange**
     - Implémentation de méthode AFC en python, dilemme concernant quelle AFC choisir.
 
+- **Elias**
+    - Compréhension du papier Alceste, recherche concernant l'AFC.
+
 - **Aristide**
     - relecture de la méthode Alceste et meilleure Compréhension
     - implémentation des méthodes de normalisation
@@ -46,6 +49,9 @@
 ### Semaine 3 :
 - **Ange**
     - Finalisation de l'AFC par décomposition en valeur singulière dans alceste/test.py. Abandon de l'AFC  par décomposition en valeur propre car pb de dimension.
+
+- **Elias**
+    - Recherche sur les possibilités de se separer de spacy et autres bibliothèques : abandon de l'idée car trop volumineux.
 
 - **Candide**
     - Tentative de correction des problèmes d'affichage des mots, familiarisation avec l'algo d'alceste, correction de certaines typos d'annotation du code
@@ -58,6 +64,9 @@
 
 - **Aristide**
     - Détection des groupes potentiels : détection des groupes d'UCE proches
+
+- **Elias**
+    - Implémentation d'une nouvelle méthode d'AFC, test de calc_afc
 
 - **Candide**
     - Familiarisation avec la librairie Prince + lecture du papier sur Alceste. Tentative de modification des variables du fichier test.py -> quelques améliorations et meilleure compréhension mais le problème est toujours pas réglé (il viendrait des dépendances ? dans ce cas problèmes -> il va falloir modifier le planning)
