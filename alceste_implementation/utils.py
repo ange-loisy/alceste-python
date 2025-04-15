@@ -7,6 +7,8 @@ from adjustText import adjust_text
 from sklearn.feature_extraction.text import CountVectorizer
 from scipy.cluster.hierarchy import linkage, fcluster
 import matplotlib.colors as mcolors
+from matplotlib.lines import Line2D
+import requests
 
 nlp = spacy.load("fr_core_news_sm")
 nlp.max_length = 20000000
@@ -31,6 +33,19 @@ def clean_corpus(folder):
             filenames.append(filename)
     
     return corpus_clean, filenames
+
+def get_corpus_from_AI():
+    url = "https://mapaie.telecom-paris.fr/mapaie-dataset.json"
+    response = requests.get(url)
+    json_data = response.json()
+    corpus = []
+
+    for item in json_data:
+        if isinstance(item, dict) and 'words' in item and isinstance(item['words'], list):
+            texte = ' '.join(item['words']) 
+            corpus.append(texte)
+
+    return corpus
 
 def create_matrix(corpus):
     vectorizer = CountVectorizer(binary=False)
@@ -59,74 +74,67 @@ def calc_afc(data):
     
     return F, G, col_sums, contrib_col
 
-folder_path = "../corpus_litterature"
+def perform_clustering(G, num_clusters):
+    Z_words = linkage(G[:, :2], method="ward")
+    word_clusters = fcluster(Z_words, num_clusters, criterion="maxclust")
+    return word_clusters
 
-corpus, filenames = clean_corpus(folder_path)
-data_matrix, vectorizer = create_matrix(corpus)
+def get_cluster_colors(num_clusters):
+    colors = ['green', 'purple', 'red', 'cyan', 'orange', 'blue']  
+    return {i+1: colors[i % len(colors)] for i in range(num_clusters)}
 
-F, G, word_weights, contrib_words = calc_afc(data_matrix)
+def plot_afc(G, words, word_weights, word_clusters, cluster_colors):
+    explained_variance = np.round(100 * np.square(G).sum(axis=0) / np.square(G).sum(), 2)
 
-words = vectorizer.get_feature_names_out()
+    plt.figure(figsize=(22, 18))
+    plt.axhline(y=0, color='k', linestyle='-', alpha=0.3)
+    plt.axvline(x=0, color='k', linestyle='-', alpha=0.3)
 
-Z_words = linkage(G[:, :2], method="ward")
-num_clusters = 4 
-word_clusters = fcluster(Z_words, num_clusters, criterion="maxclust")
+    plt.xlabel(f'Facteur 1 - {explained_variance[0]}%', fontsize=14)
+    plt.ylabel(f'Facteur 2 - {explained_variance[1]}%', fontsize=14)
+    plt.title('Analyse Factorielle des Correspondances', fontsize=18)
 
-colors = ['green', 'purple', 'red', 'cyan', 'orange', 'blue']  
-cluster_colors = {i+1: colors[i % len(colors)] for i in range(num_clusters)}
+    min_weight = np.percentile(word_weights, 50)  
+    max_words_to_show = 400  
 
-explained_variance = np.round(100 * np.square(G).sum(axis=0) / np.square(G).sum(), 2)
+    significant_words_idx = np.where(word_weights > min_weight)[0]
+    if len(significant_words_idx) > max_words_to_show:
+        significant_words_idx = np.argsort(-word_weights)[:max_words_to_show]
 
-plt.figure(figsize=(22, 18))
-plt.axhline(y=0, color='k', linestyle='-', alpha=0.3)
-plt.axvline(x=0, color='k', linestyle='-', alpha=0.3)
+    texts = []
+    for idx in significant_words_idx:
+        x, y = G[idx, 0], G[idx, 1]
+        cluster = word_clusters[idx]
+        color = cluster_colors[cluster]
 
-plt.xlabel(f'Facteur 1 - {explained_variance[0]}%', fontsize=14)
-plt.ylabel(f'Facteur 2 - {explained_variance[1]}%', fontsize=14)
-plt.title('Analyse Factorielle des Correspondances', fontsize=18)
+        weight_normalized = (word_weights[idx] - min_weight) / (word_weights.max() - min_weight)
+        text_size = 8 + 12 * weight_normalized
 
-min_weight = np.percentile(word_weights, 50)  
-max_words_to_show = 400  
+        t = plt.text(x, y, words[idx], fontsize=text_size, color=color, ha='center', va='center', 
+                    alpha=min(0.8 + 0.2 * weight_normalized, 1.0))
+        texts.append(t)
 
-significant_words_idx = np.where(word_weights > min_weight)[0]
-if len(significant_words_idx) > max_words_to_show:
-    significant_words_idx = np.argsort(-word_weights)[:max_words_to_show]
+    adjust_text(texts, 
+               arrowprops=dict(arrowstyle='-', color='none'),
+               expand_text=(1.03, 1.03),     
+               expand_points=(1.02, 1.02),  
+               force_text=(0.4, 0.4),        
+               force_points=(0.4, 0.4),      
+               only_move={'points':'xy', 'texts':'xy'},  
+               lim=500)                      
 
-texts = []
-for idx in significant_words_idx:
-    x, y = G[idx, 0], G[idx, 1]
-    cluster = word_clusters[idx]
-    color = cluster_colors[cluster]
-    
-    weight_normalized = (word_weights[idx] - min_weight) / (word_weights.max() - min_weight)
-    text_size = 8 + 12 * weight_normalized
-    
-    t = plt.text(x, y, words[idx], fontsize=text_size, color=color, ha='center', va='center', 
-                alpha=min(0.8 + 0.2 * weight_normalized, 1.0))
-    texts.append(t)
+    plt.grid(True, linestyle='--', alpha=0.3)
 
-adjust_text(texts, 
-           arrowprops=dict(arrowstyle='-', color='none'),
-           expand_text=(1.03, 1.03),     
-           expand_points=(1.02, 1.02),  
-           force_text=(0.4, 0.4),        
-           force_points=(0.4, 0.4),      
-           only_move={'points':'xy', 'texts':'xy'},  
-           lim=500)                      
+    legend_elements = [Line2D([0], [0], marker='o', color='w', markerfacecolor=color, 
+                             markersize=10, label=f'Groupe {i+1}') 
+                      for i, color in enumerate(cluster_colors.values())]
+    plt.legend(handles=legend_elements, loc='upper right')
 
+    x_range = G[:, 0].max() - G[:, 0].min()
+    y_range = G[:, 1].max() - G[:, 1].min()
+    plt.xlim(G[:, 0].min() - 0.1 * x_range, G[:, 0].max() + 0.1 * x_range)
+    plt.ylim(G[:, 1].min() - 0.1 * y_range, G[:, 1].max() + 0.1 * y_range)
 
-plt.grid(True, linestyle='--', alpha=0.3)
+    plt.tight_layout()
+    plt.show()
 
-from matplotlib.lines import Line2D
-legend_elements = [Line2D([0], [0], marker='o', color='w', markerfacecolor=color, 
-                         markersize=10, label=f'Groupe {i+1}') 
-                  for i, color in enumerate(colors[:num_clusters])]
-plt.legend(handles=legend_elements, loc='upper right')
-
-x_range = G[:, 0].max() - G[:, 0].min()
-y_range = G[:, 1].max() - G[:, 1].min()
-plt.xlim(G[:, 0].min() - 0.1 * x_range, G[:, 0].max() + 0.1 * x_range)
-plt.ylim(G[:, 1].min() - 0.1 * y_range, G[:, 1].max() + 0.1 * y_range)
-
-plt.tight_layout()
-plt.show()
