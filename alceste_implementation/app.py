@@ -38,7 +38,7 @@ corpus_test = [
 # Load datasets
 corpus_zevent = utils2.extraire_corpus_depuis_dossier("../Corpus de texte/zevent/corpus_chat_twitch/")
 corpus_IA = utils2.get_corpus_from_AI()
-print("corpus zevent premieres lignes", corpus_zevent[:5])
+print("corpus zevent premieres lignes", corpus_zevent[:1])
 def run_selected_function(selection, corpus):
     if selection == "process_svd":
         utils2.process_svd(corpus)
