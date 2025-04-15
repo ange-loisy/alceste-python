@@ -70,21 +70,30 @@ def calc_afc(data):
 
 def extraire_chats_depuis_fichier(chemin_fichier):
     """
-    Extract chat messages from a .weechatlog file
-    Returns a concatenated string of all messages
+    Extract chat messages from a .weechatlog or IRC file
+    Returns a concatenated string of all messages without usernames and timestamps
     """
     messages = []
 
     with open(chemin_fichier, "r", encoding="utf-8", errors="ignore") as f:
         for ligne in f:
-            if len(ligne.strip()) < 10:
+            ligne = ligne.strip()
+            if len(ligne) < 10:
                 continue
 
             try:
-                parts = ligne.strip().split()
-                message = ' '.join(parts[3:])
-                if message:
-                    messages.append(message)
+                # Skip system messages and notices that don't follow the standard pattern
+                if " -- " in ligne or "http" in ligne:
+                    continue
+                
+                # Format is typically: [date] [time] [username] [message]
+                parts = ligne.split(maxsplit=3)
+                
+                # Ensure there are enough parts and extract just the message
+                if len(parts) >= 4:
+                    message = parts[3]
+                    if message:
+                        messages.append(message)
             except Exception:
                 continue
 
@@ -92,13 +101,13 @@ def extraire_chats_depuis_fichier(chemin_fichier):
 
 def extraire_corpus_depuis_dossier(dossier_logs):
     """
-    Process all .weechatlog files in a directory and return a corpus
+    Process all .weechatlog and IRC files in a directory and return a corpus
     Returns a list of strings, one per file
     """
     corpus = []
 
     for nom_fichier in sorted(os.listdir(dossier_logs)):
-        if nom_fichier.endswith(".weechatlog"):
+        if nom_fichier.endswith((".weechatlog", ".txt", ".log", ".irc")):
             chemin_complet = os.path.join(dossier_logs, nom_fichier)
             texte = extraire_chats_depuis_fichier(chemin_complet)
             if texte:
