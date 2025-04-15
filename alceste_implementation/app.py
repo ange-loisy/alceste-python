@@ -38,6 +38,11 @@ corpus_test = [
 # Load datasets
 corpus_zevent = utils2.extraire_corpus_depuis_dossier("../Corpus de texte/zevent/corpus_chat_twitch/")
 corpus_IA = utils2.get_corpus_from_AI()
+<<<<<<< Updated upstream
+=======
+corpus_lit, _ = utils2.clean_corpus("../corpus_litterature/")
+# print("corpus zevent premieres lignes", corpus_zevent[:5])
+>>>>>>> Stashed changes
 def run_selected_function(selection, corpus):
     if selection == "process_svd":
         utils2.process_svd(corpus)
@@ -46,7 +51,7 @@ def run_selected_function(selection, corpus):
     elif selection == "process_svd_v3":
         utils2.process_svd_v3(corpus)
 
-def create_interface(corpus_test, corpus_IA, corpus_zevent):
+def create_interface(corpus_test, corpus_IA, corpus_zevent, corpus_lit):
     root = tk.Tk()
     root.title("SVD Processing Interface")
 
@@ -61,7 +66,7 @@ def create_interface(corpus_test, corpus_IA, corpus_zevent):
     tk.Label(root, text="Choose a corpus:").pack(pady=10)
     selected_corpus = tk.StringVar(value="corpus_test")
     dropdown_corpus = ttk.Combobox(root, textvariable=selected_corpus, state="readonly")
-    dropdown_corpus['values'] = ("corpus_test", "corpus_IA", "corpus_zevent")
+    dropdown_corpus['values'] = ("corpus_test", "corpus_IA", "corpus_zevent", "corpus_lit")
     dropdown_corpus.pack(pady=10)
 
     # Button to execute the selected function with the selected corpus
@@ -70,6 +75,8 @@ def create_interface(corpus_test, corpus_IA, corpus_zevent):
             corpus = corpus_test
         elif selected_corpus.get() == "corpus_IA":
             corpus = corpus_IA
+        elif selected_corpus.get() == "corpus_lit":
+            corpus = corpus_lit
         else:
             corpus = corpus_zevent
         run_selected_function(selected_function.get(), corpus)
@@ -80,4 +87,4 @@ def create_interface(corpus_test, corpus_IA, corpus_zevent):
 
 # Launch the interface
 if __name__ == "__main__":
-    create_interface(corpus_test, corpus_IA, corpus_zevent)
+    create_interface(corpus_test, corpus_IA, corpus_zevent, corpus_lit)
