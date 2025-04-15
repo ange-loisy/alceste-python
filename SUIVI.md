@@ -96,9 +96,15 @@
 
 - **Aristide**
     - Dans la continuité des choses faites la semaine dernière car quelques difficultés rencontrées : nettoyage des données 
+
 ### Semaine 7 :
+
 - **Ange et Elias**
     - Prétraitement FONCTIONNEL du corpus sur les textes de l'IA, et du crawl du zevent, et push pour une premiere version de l'app (app.py). On peut dorénavant choisir quel corpus traiter dans une fenetre.
+
+### Semaine 8 :
+- **Ange**
+    - Utilisation d'une troisieme fonction svg, avec des résultats beaucoup + concluants, notemment avec le corpus IA. Création d'un nouveau fichier dédié aux fonctions utiles (utils2.py), debug et nettoyage du code. En attente d'un merge des deux utils.py et utils2.py avec Elias
 
 ## Idéés
 - Réfléchir à une version en 3D
