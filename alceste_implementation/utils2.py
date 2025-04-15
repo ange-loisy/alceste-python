@@ -11,6 +11,7 @@ from scipy.cluster.hierarchy import linkage, fcluster
 import requests
 import contextlib
 import io
+from matplotlib.lines import Line2D
 
 # Initialize spacy model
 nlp = spacy.load("fr_core_news_sm")
@@ -130,70 +131,76 @@ def get_corpus_from_AI():
     return corpus
 
 def process_svd(corpus):
-    """Process corpus using SVD and display clustering results"""
-    # Transform corpus into co-occurrence matrix
-    M, _ = create_matrix([preprocess_text(doc) for doc in corpus])
-    M = M.fillna(0).replace([np.inf, -np.inf], 0)
-    M_filtered = M.loc[M.sum(axis=1) > 0, M.sum(axis=0) > 0]
+    """Process corpus using SVD with hierarchical clustering and word weighting"""
+    # Suppress output during processing
+    with contextlib.redirect_stdout(io.StringIO()):
+        data_matrix, vectorizer = create_matrix(corpus)
+        F, G, word_weights, contrib_words = calc_afc(data_matrix)
+        words = vectorizer.get_feature_names_out()
 
-    # Normalize columns
-    col_sums = M_filtered.sum(axis=0)
-    M_normalized = M_filtered.div(col_sums, axis=1)
-    M_normalized = M_normalized.astype(float)
+        Z_words = linkage(G[:, :2], method="ward")
+        num_clusters = 4 
+        word_clusters = fcluster(Z_words, num_clusters, criterion="maxclust")
 
-    # Singular Value Decomposition
-    U, S, Vt = np.linalg.svd(M_normalized, full_matrices=True)
+    # Continue with visualization
+    colors = ['green', 'purple', 'red', 'cyan', 'orange', 'blue']  
+    cluster_colors = {i+1: colors[i % len(colors)] for i in range(num_clusters)}
 
-    # Select first 2 axes for words
-    P_mots = Vt[:2, :]
-    xy_random = P_mots.T
+    explained_variance = np.round(100 * np.square(G).sum(axis=0) / np.square(G).sum(), 2)
+
+    plt.figure(figsize=(22, 18))
+    plt.axhline(y=0, color='k', linestyle='-', alpha=0.3)
+    plt.axvline(x=0, color='k', linestyle='-', alpha=0.3)
+
+    plt.xlabel(f'Facteur 1 - {explained_variance[0]}%', fontsize=14)
+    plt.ylabel(f'Facteur 2 - {explained_variance[1]}%', fontsize=14)
+    plt.title('Analyse Factorielle des Correspondances', fontsize=18)
+
+    min_weight = np.percentile(word_weights, 50)  
+    max_words_to_show = 400  
+
+    significant_words_idx = np.where(word_weights > min_weight)[0]
+    if len(significant_words_idx) > max_words_to_show:
+        significant_words_idx = np.argsort(-word_weights)[:max_words_to_show]
+
+    texts = []
+    for idx in significant_words_idx:
+        x, y = G[idx, 0], G[idx, 1]
+        cluster = word_clusters[idx]
+        color = cluster_colors[cluster]
+        
+        weight_normalized = (word_weights[idx] - min_weight) / (word_weights.max() - min_weight)
+        text_size = 8 + 12 * weight_normalized
+        
+        t = plt.text(x, y, words[idx], fontsize=text_size, color=color, ha='center', va='center', 
+                    alpha=min(0.8 + 0.2 * weight_normalized, 1.0))
+        texts.append(t)
+
+    adjust_text(texts, 
+            arrowprops=dict(arrowstyle='-', color='none'),
+            expand_text=(1.03, 1.03),     
+            expand_points=(1.02, 1.02),  
+            force_text=(0.4, 0.4),        
+            force_points=(0.4, 0.4),      
+            only_move={'points':'xy', 'texts':'xy'},  
+            lim=500)              
+    plt.grid(True, linestyle='--', alpha=0.3)
+
     
-    # Normalize coordinates
-    scaler = StandardScaler()
-    col_coords = scaler.fit_transform(xy_random)
-    col_coords_df = pd.DataFrame(col_coords, index=M_filtered.columns, columns=['Axe 1', 'Axe 2'])
-    col_coords_df['Word'] = col_coords_df.index
+    legend_elements = [Line2D([0], [0], marker='o', color='w', markerfacecolor=color, 
+                            markersize=10, label=f'Groupe {i+1}') 
+                    for i, color in enumerate(colors[:num_clusters])]
+    plt.legend(handles=legend_elements, loc='upper right')
 
-    # Word frequencies for sizing
-    word_frequencies = M_normalized.sum(axis=0)
-    word_frequencies = word_frequencies / word_frequencies.max() * 10
+    x_range = G[:, 0].max() - G[:, 0].min()
+    y_range = G[:, 1].max() - G[:, 1].min()
+    plt.xlim(G[:, 0].min() - 0.1 * x_range, G[:, 0].max() + 0.1 * x_range)
+    plt.ylim(G[:, 1].min() - 0.1 * y_range, G[:, 1].max() + 0.1 * y_range)
 
-    # Clustering for colors
-    n_clusters = 4
-    kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
-    kmeans.fit(col_coords)
-    labels = kmeans.labels_
-    
-    # Create spatial word cloud
-    fig, ax = plt.subplots(figsize=(12, 8))
-    colors = [plt.cm.Paired(i / n_clusters) for i in labels]
-
-    for _, row in col_coords_df.iterrows():
-        ax.text(
-            row['Axe 1'], row['Axe 2'], row['Word'],
-            fontsize=word_frequencies[row['Word']] / 2,
-            color=colors[labels[list(col_coords_df.index).index(row['Word'])]],
-            ha='center'
-        )
-
-    # Visualization settings
-    ax.set_aspect('equal', adjustable='datalim')
-
-    x_min, x_max = col_coords_df['Axe 1'].min(), col_coords_df['Axe 1'].max()
-    y_min, y_max = col_coords_df['Axe 2'].min(), col_coords_df['Axe 2'].max()
-
-    x_range = max(abs(x_min), abs(x_max))
-    y_range = max(abs(y_min), abs(y_max))
-    ax.set_xlim(-x_range, x_range)
-    ax.set_ylim(-y_range, y_range)
-
-    ax.axhline(0, color='gray', linewidth=1)
-    ax.axvline(0, color='gray', linewidth=1)
-
-    ax.set_xlabel("Axe 1")
-    ax.set_ylabel("Axe 2")
-    ax.set_title("Nuage de mots positionné selon l'AFC (centré)")
+    plt.tight_layout()
     plt.show()
+
+
 
 def process_svd_v2(corpus):
     """Process corpus using SVD with top N words and adjust_text"""
@@ -269,7 +276,7 @@ def process_svd_v3(corpus):
 
     plt.grid(True, linestyle='--', alpha=0.3)
 
-    from matplotlib.lines import Line2D
+    
     legend_elements = [Line2D([0], [0], marker='o', color='w', markerfacecolor=color, 
                             markersize=10, label=f'Groupe {i+1}') 
                     for i, color in enumerate(colors[:num_clusters])]
