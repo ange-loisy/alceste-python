@@ -121,6 +121,7 @@
 - **Aristide**
     - Familiarisation avec Iramuteq et fonctionnment sur le corpus sur l'IA pour savoir si les premiers résultats qu'on obtient sont cohérents avec ce que fait Iramuteq
     - Comprendre la structure de texte que comprend iramuteq 
+    - éxécution sur le corpus sur l'IA 
     
 
 ## Idéés
