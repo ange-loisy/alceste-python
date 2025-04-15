@@ -1,0 +1,282 @@
+import spacy
+import os
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from adjustText import adjust_text
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+from scipy.cluster.hierarchy import linkage, fcluster
+import requests
+import contextlib
+import io
+
+# Initialize spacy model
+nlp = spacy.load("fr_core_news_sm")
+nlp.max_length = 20000000
+
+def preprocess_text(text):
+    """Process text by lemmatizing and removing stop words"""
+    doc = nlp(text.lower())
+    tokens = [token.lemma_ for token in doc if not token.is_stop and token.is_alpha]
+    return " ".join(tokens)
+
+def clean_corpus(folder):
+    """Clean a corpus of text files from a folder"""
+    corpus_clean = []
+    filenames = []
+    valid_extensions = (".txt", ".weechatlog")
+    
+    for filename in os.listdir(folder):
+        file_path = os.path.join(folder, filename)
+        if filename.endswith(valid_extensions):
+            with open(file_path, "r", encoding="utf-8") as file:
+                text = file.read()
+            processed_text = preprocess_text(text)
+            corpus_clean.append(processed_text)
+            filenames.append(filename)
+    
+    return corpus_clean, filenames
+
+def create_matrix(corpus):
+    """Create a document-term matrix from corpus"""
+    vectorizer = CountVectorizer(binary=False)
+    X = vectorizer.fit_transform(corpus)
+    return pd.DataFrame(X.toarray(), columns=vectorizer.get_feature_names_out()), vectorizer
+
+def calc_afc(data):
+    """Calculate correspondence analysis"""
+    row_sums = data.sum(axis=1)
+    col_sums = data.sum(axis=0)
+    n = data.values.sum()
+    
+    P = data / n
+    r = row_sums / n
+    c = col_sums / n
+    
+    E = np.outer(r, c)
+    S = (P - E) / np.sqrt(E)
+    
+    U, D, Vt = np.linalg.svd(S, full_matrices=False)
+    
+    F = U * D
+    G = Vt.T * D
+    
+    contrib_row = (F**2) / np.sum(F**2, axis=0)
+    contrib_col = (G**2) / np.sum(G**2, axis=0)
+    
+    return F, G, col_sums, contrib_col
+
+def extraire_chats_depuis_fichier(chemin_fichier):
+    """
+    Extract chat messages from a .weechatlog file
+    Returns a concatenated string of all messages
+    """
+    messages = []
+
+    with open(chemin_fichier, "r", encoding="utf-8", errors="ignore") as f:
+        for ligne in f:
+            if len(ligne.strip()) < 10:
+                continue
+
+            try:
+                parts = ligne.strip().split()
+                message = ' '.join(parts[3:])
+                if message:
+                    messages.append(message)
+            except Exception:
+                continue
+
+    return ' '.join(messages)
+
+def extraire_corpus_depuis_dossier(dossier_logs):
+    """
+    Process all .weechatlog files in a directory and return a corpus
+    Returns a list of strings, one per file
+    """
+    corpus = []
+
+    for nom_fichier in sorted(os.listdir(dossier_logs)):
+        if nom_fichier.endswith(".weechatlog"):
+            chemin_complet = os.path.join(dossier_logs, nom_fichier)
+            texte = extraire_chats_depuis_fichier(chemin_complet)
+            if texte:
+                corpus.append(texte)
+
+    return corpus
+
+def get_corpus_from_AI():
+    """Download and preprocess AI dataset from external source"""
+    url = "https://mapaie.telecom-paris.fr/mapaie-dataset.json"
+    response = requests.get(url)
+    json_data = response.json()
+    corpus = []
+
+    for item in json_data:
+        if isinstance(item, dict) and 'words' in item and isinstance(item['words'], list):
+            texte = ' '.join(item['words'])
+            corpus.append(texte)
+
+    return corpus
+
+def process_svd(corpus):
+    """Process corpus using SVD and display clustering results"""
+    # Transform corpus into co-occurrence matrix
+    M, _ = create_matrix([preprocess_text(doc) for doc in corpus])
+    M = M.fillna(0).replace([np.inf, -np.inf], 0)
+    M_filtered = M.loc[M.sum(axis=1) > 0, M.sum(axis=0) > 0]
+
+    # Normalize columns
+    col_sums = M_filtered.sum(axis=0)
+    M_normalized = M_filtered.div(col_sums, axis=1)
+    M_normalized = M_normalized.astype(float)
+
+    # Singular Value Decomposition
+    U, S, Vt = np.linalg.svd(M_normalized, full_matrices=True)
+
+    # Select first 2 axes for words
+    P_mots = Vt[:2, :]
+    xy_random = P_mots.T
+    
+    # Normalize coordinates
+    scaler = StandardScaler()
+    col_coords = scaler.fit_transform(xy_random)
+    col_coords_df = pd.DataFrame(col_coords, index=M_filtered.columns, columns=['Axe 1', 'Axe 2'])
+    col_coords_df['Word'] = col_coords_df.index
+
+    # Word frequencies for sizing
+    word_frequencies = M_normalized.sum(axis=0)
+    word_frequencies = word_frequencies / word_frequencies.max() * 10
+
+    # Clustering for colors
+    n_clusters = 4
+    kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
+    kmeans.fit(col_coords)
+    labels = kmeans.labels_
+    
+    # Create spatial word cloud
+    fig, ax = plt.subplots(figsize=(12, 8))
+    colors = [plt.cm.Paired(i / n_clusters) for i in labels]
+
+    for _, row in col_coords_df.iterrows():
+        ax.text(
+            row['Axe 1'], row['Axe 2'], row['Word'],
+            fontsize=word_frequencies[row['Word']] / 2,
+            color=colors[labels[list(col_coords_df.index).index(row['Word'])]],
+            ha='center'
+        )
+
+    # Visualization settings
+    ax.set_aspect('equal', adjustable='datalim')
+
+    x_min, x_max = col_coords_df['Axe 1'].min(), col_coords_df['Axe 1'].max()
+    y_min, y_max = col_coords_df['Axe 2'].min(), col_coords_df['Axe 2'].max()
+
+    x_range = max(abs(x_min), abs(x_max))
+    y_range = max(abs(y_min), abs(y_max))
+    ax.set_xlim(-x_range, x_range)
+    ax.set_ylim(-y_range, y_range)
+
+    ax.axhline(0, color='gray', linewidth=1)
+    ax.axvline(0, color='gray', linewidth=1)
+
+    ax.set_xlabel("Axe 1")
+    ax.set_ylabel("Axe 2")
+    ax.set_title("Nuage de mots positionné selon l'AFC (centré)")
+    plt.show()
+
+def process_svd_v2(corpus):
+    """Process corpus using SVD with top N words and adjust_text"""
+    data, _ = create_matrix([preprocess_text(doc) for doc in corpus])
+
+    F, G, col_sums, _ = calc_afc(data)
+
+    top_n = 50
+    top_indices = col_sums.nlargest(top_n).index
+    top_G = G[:len(top_indices), :2]  
+
+    x_coords, y_coords = top_G[:, 0], top_G[:, 1]
+    labels = top_indices
+
+    fig, ax = plt.subplots(figsize=(10, 8))
+    ax.scatter(x_coords, y_coords, alpha=0)
+
+    texts = [ax.text(x, y, label, fontsize=12) for x, y, label in zip(x_coords, y_coords, labels)]
+
+    adjust_text(texts, arrowprops=dict(arrowstyle="-", color="gray", lw=0.5))
+
+    ax.set_xlabel("Facteur 1")
+    ax.set_ylabel("Facteur 2")
+    ax.set_title("Représentation des mots selon l'AFC")
+
+    plt.show()
+
+def process_svd_v3(corpus):
+    """Process corpus using SVD with hierarchical clustering and word weighting"""
+    # Suppress output during processing
+    with contextlib.redirect_stdout(io.StringIO()):
+        data_matrix, vectorizer = create_matrix(corpus)
+        F, G, word_weights, contrib_words = calc_afc(data_matrix)
+        words = vectorizer.get_feature_names_out()
+
+        Z_words = linkage(G[:, :2], method="ward")
+        num_clusters = 4 
+        word_clusters = fcluster(Z_words, num_clusters, criterion="maxclust")
+
+    # Continue with visualization
+    colors = ['green', 'purple', 'red', 'cyan', 'orange', 'blue']  
+    cluster_colors = {i+1: colors[i % len(colors)] for i in range(num_clusters)}
+
+    explained_variance = np.round(100 * np.square(G).sum(axis=0) / np.square(G).sum(), 2)
+
+    plt.figure(figsize=(22, 18))
+    plt.axhline(y=0, color='k', linestyle='-', alpha=0.3)
+    plt.axvline(x=0, color='k', linestyle='-', alpha=0.3)
+
+    plt.xlabel(f'Facteur 1 - {explained_variance[0]}%', fontsize=14)
+    plt.ylabel(f'Facteur 2 - {explained_variance[1]}%', fontsize=14)
+    plt.title('Analyse Factorielle des Correspondances', fontsize=18)
+
+    min_weight = np.percentile(word_weights, 50)  
+    max_words_to_show = 400  
+
+    significant_words_idx = np.where(word_weights > min_weight)[0]
+    if len(significant_words_idx) > max_words_to_show:
+        significant_words_idx = np.argsort(-word_weights)[:max_words_to_show]
+
+    texts = []
+    for idx in significant_words_idx:
+        x, y = G[idx, 0], G[idx, 1]
+        cluster = word_clusters[idx]
+        color = cluster_colors[cluster]
+        
+        weight_normalized = (word_weights[idx] - min_weight) / (word_weights.max() - min_weight)
+        text_size = 8 + 12 * weight_normalized
+        
+        t = plt.text(x, y, words[idx], fontsize=text_size, color=color, ha='center', va='center', 
+                    alpha=min(0.8 + 0.2 * weight_normalized, 1.0))
+        texts.append(t)
+
+    plt.grid(True, linestyle='--', alpha=0.3)
+
+    from matplotlib.lines import Line2D
+    legend_elements = [Line2D([0], [0], marker='o', color='w', markerfacecolor=color, 
+                            markersize=10, label=f'Groupe {i+1}') 
+                    for i, color in enumerate(colors[:num_clusters])]
+    plt.legend(handles=legend_elements, loc='upper right')
+
+    x_range = G[:, 0].max() - G[:, 0].min()
+    y_range = G[:, 1].max() - G[:, 1].min()
+    plt.xlim(G[:, 0].min() - 0.1 * x_range, G[:, 0].max() + 0.1 * x_range)
+    plt.ylim(G[:, 1].min() - 0.1 * y_range, G[:, 1].max() + 0.1 * y_range)
+
+    plt.tight_layout()
+    plt.show()
+
+
+
+
+
+
+
