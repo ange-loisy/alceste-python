@@ -118,6 +118,11 @@
 - **Elias**
     - Recherches sur l'affichage, toujours compliqué. Plusieurs algorithme existent mais ne sont pas libres au téléchargement. Essaie de lire le code source Iramuteq, pas à l'aise avec R, donc pas concluant.
 
+- **Aristide**
+    - Familiarisation avec Iramuteq et fonctionnment sur le corpus sur l'IA pour savoir si les premiers résultats qu'on obtient sont cohérents avec ce que fait Iramuteq
+    - Comprendre la structure de texte que comprend iramuteq 
+    
+
 ## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
