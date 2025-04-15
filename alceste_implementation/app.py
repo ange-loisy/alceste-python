@@ -85,8 +85,8 @@ def extraire_corpus_depuis_dossier(dossier_logs):
 corpus_zevent = extraire_corpus_depuis_dossier("C:/Users/angel/Desktop/analyse-texte/Corpus de texte/zevent")
 
 # Aperçu
-print(f"{len(corpus_zevent)} fichiers traités.")
-print(corpus_zevent[0][:300])
+#print(f"{len(corpus_zevent)} fichiers traités.")
+#print(corpus_zevent[0][:300])
 
 
 #fonction pour prétraiter le dataset IA
@@ -155,7 +155,7 @@ def process_svg(corpus):
     kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
     kmeans.fit(col_coords)
     labels = kmeans.labels_
-    print(labels)
+    #print(labels)
     # 5) Création du nuage de mots spatial
     fig, ax = plt.subplots(figsize=(12, 8))
     colors = [plt.cm.Paired(i / n_clusters) for i in labels]
@@ -192,9 +192,9 @@ def process_svg(corpus):
     plt.show()
 
 def process_svg_v2(corpus):
-    data = utils.create_matrix([utils.preprocess_text(doc) for doc in corpus])
+    data,y = utils.create_matrix([utils.preprocess_text(doc) for doc in corpus])
 
-    F, G, col_sums = utils.calc_afc(data)
+    F, G, col_sums,x = utils.calc_afc(data)
 
     top_n = 50
     top_indices = col_sums.nlargest(top_n).index
@@ -256,4 +256,6 @@ def create_interface(corpus_test, corpus_IA, corpus_zevent):
 
 # Launch the interface
 if __name__ == "__main__":
+    print("aaaah")
     create_interface(corpus_test, corpus_IA, corpus_zevent)
+    print("bbb")
