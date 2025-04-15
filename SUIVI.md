@@ -106,6 +106,15 @@
 - **Ange**
     - Utilisation d'une troisieme fonction svg, avec des résultats beaucoup + concluants, notemment avec le corpus IA. Création d'un nouveau fichier dédié aux fonctions utiles (utils2.py), debug et nettoyage du code. En attente d'un merge des deux utils.py et utils2.py avec Elias
 
+- **Candide**
+    - Implémentation d'un fichier audio_to_string.py qui, à partir d'un fichier wav, extrait le texte des paroles prononcées.
+        -> .wav = volumineux et pas pratique, surtout pour des longs discours : essayer de voir pour traiter des fichiers mp3
+        -> ne traite que des audios en anglais
+        -> trouver un juste milieu pour séparer sur les points et pas sur les virgules : la façon de parler dépend des gens, mais il faudrait trouver une moyenne qui marche la plupart du temps
+    - Recherche d'un exemple de test pour vérifier que l'algorithme qu'on a fonctionne comme il devrait le faire
+    - Clonage du dépot de JP Fauconnier et ajout sur le git de son travail
+    - Il y a un problème de temporalité sur le fichier de suivi qu'il faudra régler à la prochaine séance
+
 ## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
