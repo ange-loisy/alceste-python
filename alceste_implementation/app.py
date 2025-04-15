@@ -192,9 +192,9 @@ def process_svg(corpus):
     plt.show()
 
 def process_svg_v2(corpus):
-    data = utils.create_matrix([utils.preprocess_text(doc) for doc in corpus])
+    data, vectorizer = utils.create_matrix([utils.preprocess_text(doc) for doc in corpus])
 
-    F, G, col_sums = utils.calc_afc(data)
+    F, G, col_sums, _ = utils.calc_afc(data)
 
     top_n = 50
     top_indices = col_sums.nlargest(top_n).index
