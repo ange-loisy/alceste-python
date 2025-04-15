@@ -115,6 +115,9 @@
     - Clonage du dépot de JP Fauconnier et ajout sur le git de son travail
     - Il y a un problème de temporalité sur le fichier de suivi qu'il faudra régler à la prochaine séance
 
+- **Elias**
+    - Recherches sur l'affichage, toujours compliqué. Plusieurs algorithme existent mais ne sont pas libres au téléchargement. Essaie de lire le code source Iramuteq, pas à l'aise avec R, donc pas concluant.
+
 ## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
