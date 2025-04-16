@@ -13,7 +13,7 @@ import contextlib
 import io
 from matplotlib.lines import Line2D
 
-# Initialize spacy model
+
 nlp = spacy.load("fr_core_news_sm")
 nlp.max_length = 20000000
 
