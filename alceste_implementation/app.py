@@ -5,6 +5,7 @@ import utils2
 import tkinter as tk
 from tkinter import ttk
 import os
+# Removed threading import
 
 # Sample test corpus for quick testing
 corpus_test = [
@@ -35,11 +36,13 @@ corpus_test = [
     "Enfin, l’intelligence artificielle et la créativité humaine s’entrelacent dans des collaborations inédites, où des artistes explorent de nouvelles formes d’expression à l’aide d’algorithmes génératifs."
 ]
 
-# Load datasets
-corpus_zevent = utils2.extraire_corpus_depuis_dossier("../Corpus de texte/zevent/corpus_chat_twitch/")
-corpus_IA = utils2.get_corpus_from_AI()
-corpus_lit, _ = utils2.clean_corpus("../corpus_litterature/")
-# print("corpus zevent premieres lignes", corpus_zevent[:5])
+# Load datasets - Removed initial loading of all corpora
+# corpus_zevent = utils2.extraire_corpus_depuis_dossier("../Corpus de texte/zevent/corpus_chat_twitch/")
+# corpus_IA = utils2.get_corpus_from_AI()
+# corpus_lit, _ = utils2.clean_corpus("../corpus_litterature/")
+
+# Removed load_corpus_threaded function
+
 def run_selected_function(selection, corpus):
     if selection == "process_svd":
         utils2.process_svd(corpus)
@@ -48,7 +51,7 @@ def run_selected_function(selection, corpus):
     elif selection == "process_svd_v3":
         utils2.process_svd_v3(corpus)
 
-def create_interface(corpus_test, corpus_IA, corpus_zevent, corpus_lit):
+def create_interface(corpus_test): # Simplified signature
     root = tk.Tk()
     root.title("SVD Processing Interface")
 
@@ -68,15 +71,35 @@ def create_interface(corpus_test, corpus_IA, corpus_zevent, corpus_lit):
 
     # Button to execute the selected function with the selected corpus
     def on_next():
-        if selected_corpus.get() == "corpus_test":
+        corpus_name = selected_corpus.get()
+        corpus = None
+        print(f"Selected corpus: {corpus_name}. Loading...")
+
+        # Load the selected corpus on demand
+        if corpus_name == "corpus_test":
             corpus = corpus_test
-        elif selected_corpus.get() == "corpus_IA":
-            corpus = corpus_IA
-        elif selected_corpus.get() == "corpus_lit":
-            corpus = corpus_lit
+            print("Test corpus loaded.")
+        elif corpus_name == "corpus_IA":
+            corpus = utils2.get_corpus_from_AI()
+            print("AI corpus loaded.")
+        elif corpus_name == "corpus_zevent":
+            corpus = utils2.extraire_corpus_depuis_dossier("../Corpus de texte/zevent/corpus_chat_twitch/")
+            print("ZEvent corpus loaded.")
+        elif corpus_name == "corpus_lit":
+            corpus_data, _ = utils2.clean_corpus("../corpus_litterature/")
+            corpus = corpus_data
+            print("Literature corpus loaded.")
         else:
-            corpus = corpus_zevent
-        run_selected_function(selected_function.get(), corpus)
+            print(f"Unknown corpus selection: {corpus_name}")
+            return # Or handle error appropriately
+
+        if corpus is not None:
+            print(f"Running {selected_function.get()} on {corpus_name}...")
+            run_selected_function(selected_function.get(), corpus)
+            print("Processing finished.")
+        else:
+            print("Corpus could not be loaded or selected.")
+
 
     tk.Button(root, text="Next", command=on_next).pack(pady=20)
 
@@ -84,4 +107,9 @@ def create_interface(corpus_test, corpus_IA, corpus_zevent, corpus_lit):
 
 # Launch the interface
 if __name__ == "__main__":
-    create_interface(corpus_test, corpus_IA, corpus_zevent, corpus_lit)
+    # Removed thread setup and corpora_results/threads lists
+    print("Starting GUI...")
+    # Pass only corpus_test, others are loaded on demand
+    create_interface(corpus_test)
+    print("GUI closed.")
+    # Removed thread joining logic

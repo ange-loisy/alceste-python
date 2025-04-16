@@ -194,8 +194,8 @@ def process_svd(corpus):
 
     x_range = G[:, 0].max() - G[:, 0].min()
     y_range = G[:, 1].max() - G[:, 1].min()
-    plt.xlim(G[:, 0].min() - 0.1 * x_range, G[:, 0].max() + 0.1 * x_range)
-    plt.ylim(G[:, 1].min() - 0.1 * y_range, G[:, 1].max() + 0.1 * y_range)
+    plt.xlim(0, G[:, 0].max() + 0.1 * x_range)
+    plt.ylim(0, G[:, 1].max() + 0.1 * y_range)
 
     plt.tight_layout()
     plt.show()
