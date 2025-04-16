@@ -20,18 +20,6 @@ def preprocess_text(text):
     return " ".join(tokens)
 
 def get_words_from_json(file_path):
-    def extract_words(data):
-        words = []
-        if isinstance(data, dict):
-            for value in data.values():
-                words.extend(extract_words(value))
-        elif isinstance(data, list):
-            for item in data:
-                words.extend(extract_words(item))
-        elif isinstance(data, str):
-            words.extend(data.split())
-        return words
-
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
             json_data = json.load(f)
@@ -39,7 +27,16 @@ def get_words_from_json(file_path):
         print(f"Error reading JSON file: {e}")
         return []
 
-    return extract_words(json_data)
+    if isinstance(json_data, list):
+        documents = []
+        for entry in json_data:
+            if isinstance(entry, dict) and 'words' in entry:
+                words = entry.get("words", [])
+                documents.append(" ".join(words))
+        return documents
+    else:
+        print("Unexpected JSON structure. Expected a list at root.")
+        return []
 
 def extract_chat_messages(file_path):
     messages = []
@@ -62,17 +59,17 @@ def extract_chat_messages(file_path):
 
 def extract_text_from_file(file_path):
     if file_path.endswith(".json"):
-        words = get_words_from_json(file_path)
-        return " ".join(words)
+        documents = get_words_from_json(file_path)
+        return documents 
     elif file_path.endswith(".weechatlog"):
-        return extract_chat_messages(file_path)
+        return [extract_chat_messages(file_path)]
     elif file_path.endswith(".txt"):
         try:
             with open(file_path, "r", encoding="utf-8") as f:
-                return f.read()
+                return [f.read()]
         except Exception as e:
             print(f"Error reading text file {file_path}: {e}")
-    return ""
+    return []
 
 def extract_corpus_from_folder(folder, valid_extensions=(".txt", ".weechatlog", ".json")):
     corpus = []
@@ -81,11 +78,11 @@ def extract_corpus_from_folder(folder, valid_extensions=(".txt", ".weechatlog", 
     for filename in sorted(os.listdir(folder)):
         if filename.endswith(valid_extensions):
             file_path = os.path.join(folder, filename)
-            raw_text = extract_text_from_file(file_path)
-            if raw_text:
-                corpus.append(raw_text)
-                filenames.append(filename)
-
+            docs = extract_text_from_file(file_path)  # now always a list
+            for i, doc in enumerate(docs):
+                if doc.strip():
+                    corpus.append(doc)
+                    filenames.append(f"{filename}#{i}")
     return corpus, filenames
 
 def clean_corpus(folder):
@@ -226,19 +223,24 @@ def process_svd_v2(corpus):
 
 
 def process_svd_v3(corpus):
-    # Suppress verbose output during SVD computation
     with contextlib.redirect_stdout(io.StringIO()):
         data_matrix, vectorizer = create_matrix(corpus)
         F, G, word_weights, contrib_words = calc_afc(data_matrix)
         words = vectorizer.get_feature_names_out()
-        Z_words = linkage(G[:, :2], method="ward")
-        num_clusters = 4
-        word_clusters = fcluster(Z_words, num_clusters, criterion="maxclust")
     
+    # Guard: If we don't have at least 2 dimensions, stop and warn
+    if G.shape[1] < 2:
+        print("⚠️ Not enough dimensions in SVD output (only one component). Cannot plot 2D projection.")
+        return
+
+    Z_words = linkage(G[:, :2], method="ward")
+    num_clusters = 4
+    word_clusters = fcluster(Z_words, num_clusters, criterion="maxclust")
+
     colors = ['green', 'purple', 'red', 'cyan', 'orange', 'blue']
     cluster_colors = {i+1: colors[i % len(colors)] for i in range(num_clusters)}
+    
     explained_variance = np.round(100 * np.square(G).sum(axis=0) / np.square(G).sum(), 2)
-    # Ensure two components exist for labeling
     if len(explained_variance) < 2:
         explained_variance = np.append(explained_variance, 0.0)
     
@@ -254,8 +256,7 @@ def process_svd_v3(corpus):
     significant_words_idx = np.where(word_weights > min_weight)[0]
     if len(significant_words_idx) > max_words_to_show:
         significant_words_idx = np.argsort(-word_weights)[:max_words_to_show]
-    
-    # Plot words directly without adjust_text
+
     for idx in significant_words_idx:
         x, y = G[idx, 0], G[idx, 1]
         cluster = word_clusters[idx]
@@ -264,18 +265,19 @@ def process_svd_v3(corpus):
         text_size = 8 + 12 * weight_normalized
         plt.text(x, y, words[idx], fontsize=text_size, color=color,
                  ha='center', va='center', alpha=min(0.8 + 0.2 * weight_normalized, 1.0))
-    
+
     plt.grid(True, linestyle='--', alpha=0.3)
     legend_elements = [Line2D([0], [0], marker='o', color='w',
                               markerfacecolor=cluster_colors[i+1],
                               markersize=10, label=f'Groupe {i+1}') 
                        for i in range(num_clusters)]
     plt.legend(handles=legend_elements, loc='upper right')
-    
+
     x_range = G[:, 0].max() - G[:, 0].min()
     y_range = G[:, 1].max() - G[:, 1].min()
     plt.xlim(G[:, 0].min() - 0.1*x_range, G[:, 0].max() + 0.1*x_range)
     plt.ylim(G[:, 1].min() - 0.1*y_range, G[:, 1].max() + 0.1*y_range)
-    
+
     plt.tight_layout()
     plt.show()
+
