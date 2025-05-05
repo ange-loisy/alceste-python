@@ -5,8 +5,8 @@ import utils2
 import tkinter as tk
 from tkinter import ttk
 import os
-# Removed threading import
 
+# Sample test corpus for quick testing
 # Sample test corpus for quick testing
 corpus_test = [
     "Les acteurs sociaux négocient le sens de l'intelligence artificielle dans la société, en tentant d'équilibrer les impératifs économiques, éthiques et culturels dans un contexte de transformation numérique accélérée.",
@@ -36,22 +36,16 @@ corpus_test = [
     "Enfin, l’intelligence artificielle et la créativité humaine s’entrelacent dans des collaborations inédites, où des artistes explorent de nouvelles formes d’expression à l’aide d’algorithmes génératifs."
 ]
 
-# Load datasets - Removed initial loading of all corpora
-# corpus_zevent = utils2.extraire_corpus_depuis_dossier("../Corpus de texte/zevent/corpus_chat_twitch/")
-# corpus_IA = utils2.get_corpus_from_AI()
-# corpus_lit, _ = utils2.clean_corpus("../corpus_litterature/")
 
-# Removed load_corpus_threaded function
-
-def run_selected_function(selection, corpus):
+def run_selected_function(selection, corpus, max_words):
     if selection == "process_svd":
-        utils2.process_svd(corpus)
+        utils2.process_svd(corpus, max_words)
     elif selection == "process_svd_v2":
-        utils2.process_svd_v2(corpus)
+        utils2.process_svd_v2(corpus, max_words)
     elif selection == "process_svd_v3":
-        utils2.process_svd_v3(corpus)
+        utils2.process_svd_v3(corpus, max_words)
 
-def create_interface(corpus_test): # Simplified signature
+def create_interface(corpus_test):
     root = tk.Tk()
     root.title("SVD Processing Interface")
 
@@ -68,12 +62,20 @@ def create_interface(corpus_test): # Simplified signature
     dropdown_corpus = ttk.Combobox(root, textvariable=selected_corpus, state="readonly")
     dropdown_corpus['values'] = ("corpus_test", "corpus_IA", "corpus_zevent", "corpus_lit")
     dropdown_corpus.pack(pady=10)
+    
+    # Input field for max_words parameter
+    tk.Label(root, text="Maximum number of words:").pack(pady=10)
+    max_words_var = tk.IntVar(value=1000)  # Default value of 1000
+    max_words_entry = ttk.Entry(root, textvariable=max_words_var)
+    max_words_entry.pack(pady=10)
 
     # Button to execute the selected function with the selected corpus
     def on_next():
         corpus_name = selected_corpus.get()
+        max_words = max_words_var.get()
         corpus = None
         print(f"Selected corpus: {corpus_name}. Loading...")
+        print(f"Maximum words: {max_words}")
 
         # Load the selected corpus on demand
         if corpus_name == "corpus_test":
@@ -94,12 +96,11 @@ def create_interface(corpus_test): # Simplified signature
             return # Or handle error appropriately
 
         if corpus is not None:
-            print(f"Running {selected_function.get()} on {corpus_name}...")
-            run_selected_function(selected_function.get(), corpus)
+            print(f"Running {selected_function.get()} on {corpus_name} with max_words={max_words}...")
+            run_selected_function(selected_function.get(), corpus, max_words)
             print("Processing finished.")
         else:
             print("Corpus could not be loaded or selected.")
-
 
     tk.Button(root, text="Next", command=on_next).pack(pady=20)
 
@@ -107,9 +108,6 @@ def create_interface(corpus_test): # Simplified signature
 
 # Launch the interface
 if __name__ == "__main__":
-    # Removed thread setup and corpora_results/threads lists
     print("Starting GUI...")
-    # Pass only corpus_test, others are loaded on demand
     create_interface(corpus_test)
     print("GUI closed.")
-    # Removed thread joining logic

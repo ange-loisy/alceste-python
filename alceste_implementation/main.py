@@ -24,15 +24,17 @@ def parse_arguments():
     parser.add_argument("--path", help="Path to a folder to load corpus")
     parser.add_argument("--function", choices=["process_svd", "process_svd_v2", "process_svd_v3"],
                         help="SVD processing function to run")
+    parser.add_argument("--max-words", type=int, default=100, 
+                        help="Maximum number of words to process")
     return parser.parse_args()
 
-def run_selected_function(function_name, corpus):
+def run_selected_function(function_name, corpus, max_words):
     if function_name == "process_svd":
-        utils.process_svd(corpus)
+        utils.process_svd(corpus, max_words)
     elif function_name == "process_svd_v2":
-        utils.process_svd_v2(corpus)
+        utils.process_svd_v2(corpus, max_words)
     elif function_name == "process_svd_v3":
-        utils.process_svd_v3(corpus)
+        utils.process_svd_v3(corpus, max_words)
 
 def create_interface():
     root = tk.Tk()
@@ -55,17 +57,32 @@ def create_interface():
             custom_path_var.set(selected)
 
     tk.Button(root, text="Browse...", command=browse_path).pack(pady=5)
+    
+    # Add max_words input field
+    tk.Label(root, text="Maximum number of words:").pack(pady=5)
+    max_words_var = tk.StringVar(value="100")
+    entry_max_words = tk.Entry(root, textvariable=max_words_var, width=10)
+    entry_max_words.pack(pady=5)
 
     def on_run():
         path = custom_path_var.get().strip()
         if not path:
             messagebox.showerror("Error", "Please select a folder.")
             return
+            
+        try:
+            max_words = int(max_words_var.get())
+            if max_words <= 0:
+                raise ValueError("Max words must be positive")
+        except ValueError as e:
+            messagebox.showerror("Error", f"Invalid max words value: {str(e)}")
+            return
+            
         corpus = load_corpus_from_path(path)
         if corpus is None or len(corpus) == 0:
             messagebox.showerror("Error", "Failed to load corpus from the selected folder.")
             return
-        run_selected_function(selected_function.get(), corpus)
+        run_selected_function(selected_function.get(), corpus, max_words)
 
     tk.Button(root, text="Run", command=on_run).pack(pady=10)
     root.mainloop()
@@ -82,8 +99,9 @@ def main():
             print("No folder path provided. Exiting command-line mode.")
             sys.exit(1)
         function_to_run = args.function if args.function else "process_svd"
-        print(f"Running {function_to_run} on the provided corpus...")
-        run_selected_function(function_to_run, corpus)
+        max_words = args.max_words
+        print(f"Running {function_to_run} on the provided corpus with max_words={max_words}...")
+        run_selected_function(function_to_run, corpus, max_words)
     else:
         create_interface()
 

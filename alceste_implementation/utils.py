@@ -117,7 +117,7 @@ def calc_afc(data):
     
     return F, G, col_sums, contrib_col
 
-def process_svd(corpus):
+def process_svd(corpus,max):
     # Suppress verbose output during SVD computation
     with contextlib.redirect_stdout(io.StringIO()):
         data_matrix, vectorizer = create_matrix(corpus)
@@ -147,7 +147,7 @@ def process_svd(corpus):
     
     # Filter for words with weight above the 50th percentile
     min_weight = np.percentile(word_weights, 50)
-    max_words_to_show = 400
+    max_words_to_show = max
     significant_words_idx = np.where(word_weights > min_weight)[0]
     if len(significant_words_idx) > max_words_to_show:
         significant_words_idx = np.argsort(-word_weights)[:max_words_to_show]
@@ -191,23 +191,23 @@ def process_svd(corpus):
     plt.show()
 
 
-def process_svd_v2(corpus):
+def process_svd_v2(corpus, max):
     # Preprocess documents before creating the matrix
     processed_docs = [preprocess_text(doc) for doc in corpus]
     data, _ = create_matrix(processed_docs)
     
     F, G, col_sums, _ = calc_afc(data)
-    top_n = 50
-    # If col_sums is a pandas Series, use nlargest; otherwise, use numpy sorting.
+    
+    # Select the top "max" words by importance (col_sums)
     if isinstance(col_sums, pd.Series):
-        top_indices = col_sums.nlargest(top_n).index
+        top_indices = col_sums.nlargest(max).index
     else:
-        top_indices = np.argsort(-col_sums)[:top_n]
+        top_indices = np.argsort(-col_sums)[:max]
     
     # Extract coordinates for the selected words (assumed to correspond by index)
     top_G = G[top_indices, :2]
     x_coords, y_coords = top_G[:, 0], top_G[:, 1]
-    labels = top_indices  # Using indices as labels; adjust if desired.
+    labels = [data.columns[i] for i in top_indices]  # Use column names as labels
     
     fig, ax = plt.subplots(figsize=(10, 8))
     ax.scatter(x_coords, y_coords, alpha=0)
@@ -217,12 +217,12 @@ def process_svd_v2(corpus):
     
     ax.set_xlabel("Facteur 1")
     ax.set_ylabel("Facteur 2")
-    ax.set_title(f"Représentation des mots selon l'AFC (Top {top_n} mots)")
+    ax.set_title(f"Représentation des mots selon l'AFC (Top {max} mots)")
     
     plt.show()
 
 
-def process_svd_v3(corpus):
+def process_svd_v3(corpus,max):
     with contextlib.redirect_stdout(io.StringIO()):
         data_matrix, vectorizer = create_matrix(corpus)
         F, G, word_weights, contrib_words = calc_afc(data_matrix)
@@ -252,7 +252,7 @@ def process_svd_v3(corpus):
     plt.title("Analyse Factorielle des Correspondances", fontsize=18)
     
     min_weight = np.percentile(word_weights, 50)
-    max_words_to_show = 400
+    max_words_to_show = max
     significant_words_idx = np.where(word_weights > min_weight)[0]
     if len(significant_words_idx) > max_words_to_show:
         significant_words_idx = np.argsort(-word_weights)[:max_words_to_show]
