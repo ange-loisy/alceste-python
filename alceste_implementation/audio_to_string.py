@@ -6,7 +6,7 @@ from pydub.silence import split_on_silence
 #Insérer dans path le chemin vers le fichier .wav à retranscrire
 #Le corpus sera alors dans audio_corpus
 
-path = "/home/candide/Téléchargements/1.wav"
+path = "/home/candide/Téléchargements/"
 
 # Code adapté du site https://thepythoncode.com/article/using-speech-recognition-to-convert-speech-to-text-python :
 
@@ -62,5 +62,20 @@ def get_large_audio_transcription_on_silence(path):
     # return the text for all chunks detected
     return whole_text
 
-audio_corpus = get_large_audio_transcription_on_silence(path)
+# Demande un fichier .wav à l'utilisateur et applique l'algo de transcription, stocke le résultat dans un fichier au même nom au format .txt
+def scan_and_write_wav () :
+    print("Rentre le nom du fichier à enregistrer, sans le .wav")
+    np = input()
+    path = "/home/candide/Téléchargements/"
+    path = path + np
+    text = get_large_audio_transcription_on_silence(path+".wav")
+    nt = ""
+    f = open(path+".txt","w")
+    for t in text :
+        nt = nt + t + "\n"
+    f.write(nt)
+    f.close
+
+#scan_and_write_wav()
+#audio_corpus = get_large_audio_transcription_on_silence(path)
 #print(audio_corpus)
