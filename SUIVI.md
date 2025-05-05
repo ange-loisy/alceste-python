@@ -131,6 +131,10 @@
     - Implémentation d'une opition dans le main et l'app pour décreter le nombre de mots utilisés
     - Rédaction du rapport en pdf
 
+- **Aristide**
+    - Correction d'erreur sur le traitement des textes sur l'IA sur Iramuteq
+    
+
 ## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
