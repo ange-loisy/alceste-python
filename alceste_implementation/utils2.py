@@ -130,7 +130,7 @@ def get_corpus_from_AI():
 
     return corpus
 
-def process_svd(corpus):
+def process_svd(corpus,max):
     """Process corpus using SVD with hierarchical clustering and word weighting"""
     # Suppress output during processing
     with contextlib.redirect_stdout(io.StringIO()):
@@ -157,7 +157,7 @@ def process_svd(corpus):
     plt.title('Analyse Factorielle des Correspondances', fontsize=18)
 
     min_weight = np.percentile(word_weights, 50)  
-    max_words_to_show = 400  
+    max_words_to_show = max
 
     significant_words_idx = np.where(word_weights > min_weight)[0]
     if len(significant_words_idx) > max_words_to_show:
@@ -202,14 +202,13 @@ def process_svd(corpus):
 
 
 
-def process_svd_v2(corpus):
+def process_svd_v2(corpus, max):
     """Process corpus using SVD with top N words and adjust_text"""
     data, _ = create_matrix([preprocess_text(doc) for doc in corpus])
 
     F, G, col_sums, _ = calc_afc(data)
 
-    top_n = 50
-    top_indices = col_sums.nlargest(top_n).index
+    top_indices = col_sums.nlargest(max).index
     top_G = G[:len(top_indices), :2]  
 
     x_coords, y_coords = top_G[:, 0], top_G[:, 1]
@@ -228,7 +227,7 @@ def process_svd_v2(corpus):
 
     plt.show()
 
-def process_svd_v3(corpus):
+def process_svd_v3(corpus,max):
     """Process corpus using SVD with hierarchical clustering and word weighting"""
     # Suppress output during processing
     with contextlib.redirect_stdout(io.StringIO()):
@@ -255,7 +254,7 @@ def process_svd_v3(corpus):
     plt.title('Analyse Factorielle des Correspondances', fontsize=18)
 
     min_weight = np.percentile(word_weights, 50)  
-    max_words_to_show = 400  
+    max_words_to_show = max
 
     significant_words_idx = np.where(word_weights > min_weight)[0]
     if len(significant_words_idx) > max_words_to_show:
