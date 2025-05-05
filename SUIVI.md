@@ -127,6 +127,10 @@
     - Ajout de l'enregistrement dans un fichier .txt de la transcription audio à partir d'un .wav -> pour la semaine prochaine, essayer d'adapter le code pour accepter les .mp3, et la transcription en français
     - Ajout de la vectorisation des mots à partir du fichier embedding_word2vec.py, calculé à partir d'un .bin
 
+- **Ange**
+    - Implémentation d'une opition dans le main et l'app pour décreter le nombre de mots utilisés
+    - Rédaction du rapport en pdf
+
 ## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
