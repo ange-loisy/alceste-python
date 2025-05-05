@@ -133,6 +133,7 @@
 
 - **Aristide**
     - Correction d'erreur sur le traitement des textes sur l'IA sur Iramuteq
+    - Exploration des paramètres que l'on peut modifier et qu'il serait intéressant d'implémenter
     
 
 ## Idéés
