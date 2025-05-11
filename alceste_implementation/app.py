@@ -20,7 +20,7 @@ corpus_test = [
     "Les enjeux de l’intelligence artificielle dans la médecine sont considérables : de l’aide au diagnostic à la robotique chirurgicale, les algorithmes permettent d’améliorer les soins et d’accélérer la recherche en biotechnologie.",
     "Les véhicules autonomes représentent une autre application majeure de l’IA, nécessitant une réglementation adaptée et une validation rigoureuse des systèmes pour assurer la sécurité des usagers.",
     "Les assistants vocaux et les modèles de langage évoluent rapidement, posant des questions sur la manipulation de l’information, la désinformation et la protection de la vie privée.",
-    "L'impact de l'intelligence artificielle sur le marché du travail suscite des inquiétudes et des débats : automatisation des tâches, suppression d'emplois, mais aussi création de nouvelles compétences et opportunités professionnelles.",
+    "L'impact de l'intelligence artificielle sur le marché fez fje zjlvnklzrvnklnv klezn klvnekz,fmlenqfvkzeklvnzkrvnkmzenvkmzenvkdu travail suscite des inquiétudes et des débats : automatisation des tâches, suppression d'emplois, mais aussi création de nouvelles compétences et opportunités professionnelles.",
     "Les gouvernements investissent dans des initiatives de formation pour préparer les citoyens aux métiers de demain, intégrant des cursus spécialisés en science des données et en intelligence artificielle.",
     "L’intelligence artificielle générative, comme les modèles capables de créer du texte, des images ou de la musique, bouleverse le monde créatif et questionne la notion d’originalité et de droit d’auteur.",
     "Des réglementations émergent à travers le monde pour encadrer l’IA, avec des approches variées : l’Europe mise sur la régulation stricte, tandis que d’autres pays privilégient une innovation plus libre.",
@@ -28,12 +28,12 @@ corpus_test = [
     "L'IA est également au cœur des stratégies militaires, avec le développement de drones autonomes, de systèmes de cybersécurité intelligents et d’outils de surveillance avancés.",
     "L'enseignement et la pédagogie évoluent grâce à l’IA : tutoriels intelligents, personnalisation des parcours d’apprentissage et analyse des performances des élèves sont en pleine expansion.",
     "L’objectif de l’ADS est d’étudier la proximité et les relations entre les éléments d’un ensemble, sous forme d’arbres maximum : réduire le nombre de liens pour obtenir un graphe connexe et sans cycle, en se référant aux travaux de Flament & Rouquette (2003) et Degenne & Vergès (1973), ce qui permet d'identifier les structures sous-jacentes dans les réseaux sociaux et technologiques.",
-    "Parallèlement, des initiatives citoyennes et des ONG militent pour une utilisation éthique et transparente de l'intelligence artificielle, appelant à une participation accrue des citoyens dans la définition des politiques technologiques et à un contrôle renforcé des grandes entreprises du secteur.",
+    "Parallèlement, des initiatives citoyennes et des ONfnkezv jlrnzkldvne,almzfnG militent pour une utilisation éthique et transparente de l'intelligence artificielle, appelant à une participation accrue des citoyens dans la définition des politiques technologiques et à un contrôle renforcé des grandes entreprises du secteur.",
     "Les médias jouent un rôle clé dans la perception de l'intelligence artificielle par le grand public, entre fascination pour ses avancées et inquiétudes face à ses dérives potentielles.",
     "La question des biais algorithmiques reste un défi majeur : les modèles d’IA, entraînés sur des données biaisées, peuvent perpétuer des discriminations et amplifier des inégalités sociales.",
     "Des efforts sont entrepris pour rendre les modèles plus transparents et explicables, en développant des techniques d'explicabilité de l'IA afin d'améliorer leur interprétabilité et leur acceptabilité.",
     "L’IA quantique, encore à ses débuts, pourrait révolutionner le domaine en résolvant des problèmes actuellement inaccessibles aux ordinateurs classiques.",
-    "Enfin, l’intelligence artificielle et la créativité humaine s’entrelacent dans des collaborations inédites, où des artistes explorent de nouvelles formes d’expression à l’aide d’algorithmes génératifs."
+    "Enfin, l’intelligence artificielle et lznklfencjzsvjozejs^pdvjkôzrjsdovjoceajzqsofjkpêjovnrzpdnsonezongvopbrzopdsjpgjeap^fa créativité humaine s’entrelacent dans des collaborations inédites, où des artistes explorent de nouvelles formes d’expression à l’aide d’algorithmes génératifs."
 ]
 
 
