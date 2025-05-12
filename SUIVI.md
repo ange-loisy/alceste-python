@@ -17,7 +17,7 @@
     - Le besoin de discuter du projet avec l'encadrante se fait ressentir
 
 - **Aristide** 
-    - installation de Iramuteq et des bibliothèques 
+    - installation de  Iramuteq et des bibliothèques 
     - lecture du sujet et du début de la méthode ALCESTE 
 
 - **Candide**
