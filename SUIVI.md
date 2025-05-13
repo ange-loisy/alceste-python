@@ -134,9 +134,12 @@
 - **Aristide**
     - Correction d'erreur sur le traitement des textes sur l'IA sur Iramuteq
     - Exploration des paramètres que l'on peut modifier et qu'il serait intéressant d'implémenter
-    
+
 ### Semaine 9 :
 - **Ange** : Travaux sur la fluidité de l'interface, une version compatible avec des fichiers mp3 pour faire le lien avec le travail de Candide
+
+- **Aristide** : liste des paramètres que l'on pourrait intégrer en s'inspirant des paramètres d'Iramuteq et temps pour comprendre ce qu'on fait les autres dans leur code lorsque je travaillais sur Iramuteq
+
 
 
 ## Idéés
