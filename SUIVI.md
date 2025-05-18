@@ -17,7 +17,7 @@
     - Le besoin de discuter du projet avec l'encadrante se fait ressentir
 
 - **Aristide** 
-    - installation de Iramuteq et des bibliothèques 
+    - installation de  Iramuteq et des bibliothèques 
     - lecture du sujet et du début de la méthode ALCESTE 
 
 - **Candide**
@@ -134,7 +134,15 @@
 - **Aristide**
     - Correction d'erreur sur le traitement des textes sur l'IA sur Iramuteq
     - Exploration des paramètres que l'on peut modifier et qu'il serait intéressant d'implémenter
-    
+
+### Semaine 9 :
+- **Ange** : Travaux sur la fluidité de l'interface, une version compatible avec des fichiers mp3 pour faire le lien avec le travail de Candide
+
+- **Aristide** : liste des paramètres que l'on pourrait intégrer en s'inspirant des paramètres d'Iramuteq et temps pour comprendre ce qu'on fait les autres dans leur code lorsque je travaillais sur Iramuteq
+
+- **Candide** : renseignement et tests avec la base de données de Cemantix : ce ne sont pas des vecteurs de taille 32 mais de taille 500. Niveau complexité, il sera impossible d'appliquer les kmoyennes sur des vecteurs aussi grands sur un corpus de texte -> approche aléatoire. Pour la semaine prochaine : il faudra tester et voir si on a des résultats cohérents.
+
+
 
 ## Idéés
 - Réfléchir à une version en 3D
