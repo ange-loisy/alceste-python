@@ -85,6 +85,9 @@
 - **Aristide**
     - Nettoyage des données : suppression des données inutiles, tokenisation, suppression des stop words
 
+- **Elias**
+    - Papiers sur AFC, et différents types d'affichage tels que WordCloud
+
 ### Semaine 6 :
 
 - **Ange**
@@ -135,12 +138,17 @@
     - Correction d'erreur sur le traitement des textes sur l'IA sur Iramuteq
     - Exploration des paramètres que l'on peut modifier et qu'il serait intéressant d'implémenter
 
+- **Elias**
+    - Absent cette semaine pour raison personnelles, cependant aide à la rédaction du rapport
+
 ### Semaine 9 :
 - **Ange** : Travaux sur la fluidité de l'interface, une version compatible avec des fichiers mp3 pour faire le lien avec le travail de Candide
 
 - **Aristide** : liste des paramètres que l'on pourrait intégrer en s'inspirant des paramètres d'Iramuteq et temps pour comprendre ce qu'on fait les autres dans leur code lorsque je travaillais sur Iramuteq
 
 - **Candide** : renseignement et tests avec la base de données de Cemantix : ce ne sont pas des vecteurs de taille 32 mais de taille 500. Niveau complexité, il sera impossible d'appliquer les kmoyennes sur des vecteurs aussi grands sur un corpus de texte -> approche aléatoire. Pour la semaine prochaine : il faudra tester et voir si on a des résultats cohérents.
+
+- **Elias** : mise en place d'une v4 et d'une v5 : v5 concluante sur l'espacement des mots, algorithme contournant la librairie adjusttext qui ne montre aucun resulat pertinent
 
 
 
