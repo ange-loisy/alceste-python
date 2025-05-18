@@ -262,7 +262,8 @@ def process_svd_v3(corpus,max):
         cluster = word_clusters[idx]
         color = cluster_colors[cluster]
         weight_normalized = (word_weights[idx] - min_weight) / (word_weights.max() - min_weight)
-        text_size = 8 + 12 * weight_normalized
+        min_size, max_size = 8, 50
+        text_size = min_size + (max_size - min_size) * weight_normalized
         plt.text(x, y, words[idx], fontsize=text_size, color=color,
                  ha='center', va='center', alpha=min(0.8 + 0.2 * weight_normalized, 1.0))
 
@@ -281,3 +282,198 @@ def process_svd_v3(corpus,max):
     plt.tight_layout()
     plt.show()
 
+
+from adjustText import adjust_text
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from scipy.cluster.hierarchy import linkage, fcluster
+import contextlib, io
+
+def process_svd_v4(corpus, max_mots, q=0.75, expo=2):
+    # 1. AFC (on masque la sortie console)
+    with contextlib.redirect_stdout(io.StringIO()):
+        data_matrix, vectorizer = create_matrix(corpus)
+        F, G, word_weights, contrib_words = calc_afc(data_matrix)
+        words = vectorizer.get_feature_names_out()
+
+    # 2. Vérifier qu’on a au moins 2 composantes
+    if G.shape[1] < 2:
+        print("⚠️ Pas assez de composantes pour une projection 2D.")
+        return
+
+    # 3. Clustering hiérarchique
+    Z = linkage(G[:, :2], method="ward")
+    num_clusters = 4
+    clusters = fcluster(Z, num_clusters, criterion="maxclust")
+
+    # 4. Couleurs et variance expliquée
+    palette = ['green', 'purple', 'red', 'cyan', 'orange', 'blue']
+    cluster_colors = {i+1: palette[i % len(palette)] for i in range(num_clusters)}
+    var_exp = np.round(100 * np.square(G).sum(axis=0) / np.square(G).sum(), 2)
+    if len(var_exp) < 2:
+        var_exp = np.append(var_exp, 0.0)
+
+    # 5. Seuil et sélection des mots
+    seuil = np.percentile(word_weights, 100 * q)
+    max_w = word_weights.max()
+    idxs = np.where(word_weights > seuil)[0]
+    if len(idxs) > max_mots:
+        idxs = np.argsort(-word_weights)[:max_mots]
+
+    # 6. Tracé initial
+    fig, ax = plt.subplots(figsize=(22, 18))
+    ax.axhline(0, color='k', alpha=0.3)
+    ax.axvline(0, color='k', alpha=0.3)
+    ax.set_xlabel(f"Facteur 1 – {var_exp[0]} %", fontsize=14)
+    ax.set_ylabel(f"Facteur 2 – {var_exp[1]} %", fontsize=14)
+    ax.set_title("Analyse factorielle des correspondances", fontsize=18)
+
+    # 7. Placement des mots et collecte des Text objects
+    min_size, max_size = 8, 50
+    textes = []
+    for i in idxs:
+        x, y = G[i, 0], G[i, 1]
+        w0    = (word_weights[i] - seuil) / (max_w - seuil)
+        w_adj = w0**expo
+        taille = min_size + (max_size - min_size) * w_adj
+
+        txt = ax.text(
+            x, y, words[i],
+            fontsize=taille,
+            color=cluster_colors[clusters[i]],
+            ha='center', va='center',
+            alpha=min(0.8 + 0.2 * w_adj, 1.0)
+        )
+        textes.append(txt)
+
+    # 8. Ajustement très léger pour préserver la position d'origine
+    adjust_text(
+        textes,
+        only_move={'texts': 'xy'},
+        expand_text=(1.01, 1.01),
+        expand_points=(1.01, 1.01),
+        force_text=(0.05, 0.05),
+        force_points=(0.05, 0.05),
+        lim=50,
+        precision=0.5,
+        arrowprops=None
+    )
+
+    # 9. Grille et légende
+    ax.grid(True, linestyle='--', alpha=0.3)
+    legend_handles = [
+        Line2D([0], [0], marker='o', color='w',
+               markerfacecolor=cluster_colors[i+1], markersize=10,
+               label=f'Groupe {i+1}')
+        for i in range(num_clusters)
+    ]
+    ax.legend(handles=legend_handles, loc='upper right')
+
+    # 10. Recalage des limites pour englober les mots déplacés
+    ax.relim()
+    ax.autoscale_view()
+    ax.margins(0.1, 0.1)
+
+    plt.tight_layout()
+    plt.show()
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from scipy.cluster.hierarchy import linkage, fcluster
+import contextlib, io
+
+def process_svd_v5(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
+    # 1. AFC (on masque la sortie console)
+    with contextlib.redirect_stdout(io.StringIO()):
+        data_matrix, vectorizer = create_matrix(corpus)
+        F, G, word_weights_ser, _ = calc_afc(data_matrix)
+        words = vectorizer.get_feature_names_out()
+
+    # Convertir la Series en array pour indexer par position
+    word_weights = word_weights_ser.values
+
+    # 2. Vérif qu’on a au moins 2 dimensions
+    if G.shape[1] < 2:
+        print("⚠️ Pas assez de composantes pour tracer.")
+        return
+
+    # 3. Clustering
+    Z = linkage(G[:, :2], method="ward")
+    clusters = fcluster(Z, 4, criterion="maxclust")
+
+    # 4. Seuil et sélection
+    seuil = np.percentile(word_weights, 100 * q)
+    max_w = word_weights.max()
+    idxs = np.where(word_weights > seuil)[0]
+    if len(idxs) > max_mots:
+        idxs = np.argsort(-word_weights)[:max_mots]
+
+    # 5. Préparation du colormap discret
+    base_colors = plt.cm.tab10.colors  # tuple de 10 couleurs RGBA
+
+    # 6. Tracé initial
+    fig, ax = plt.subplots(figsize=(20,16))
+    ax.axhline(0, color='k', alpha=0.3)
+    ax.axvline(0, color='k', alpha=0.3)
+
+    # 7. Placement initial des textes
+    min_size, max_size = 8, 50
+    texts = []
+    for i in idxs:
+        x, y = G[i, 0], G[i, 1]
+        w0 = (word_weights[i] - seuil) / (max_w - seuil)
+        w_adj = w0**expo
+        sz = min_size + (max_size - min_size) * w_adj
+
+        # choisir une couleur dans tab10
+        col = base_colors[ clusters[i] % len(base_colors) ]
+
+        txt = ax.text(
+            x, y, words[i],
+            fontsize=sz,
+            color=col,
+            ha='center', va='center'
+        )
+        texts.append(txt)
+
+    # 8. Répulsion manuelle très légère
+    renderer = fig.canvas.get_renderer()
+    for _ in range(n_iter):
+        bboxes = [txt.get_window_extent(renderer) for txt in texts]
+        moved = False
+        for i in range(len(texts)):
+            for j in range(i+1, len(texts)):
+                if bboxes[i].overlaps(bboxes[j]):
+                    ci = bboxes[i].get_points().mean(axis=0)
+                    cj = bboxes[j].get_points().mean(axis=0)
+                    d = ci - cj
+                    if np.allclose(d, 0):
+                        d = np.random.randn(2)
+                    d /= np.linalg.norm(d)
+                    dx, dy = d * shift_frac
+                    xi, yi = texts[i].get_position()
+                    xj, yj = texts[j].get_position()
+                    texts[i].set_position((xi + dx, yi + dy))
+                    texts[j].set_position((xj - dx, yj - dy))
+                    moved = True
+        if not moved:
+            break
+
+    # 9. Finitions : grille, légende, marges
+    ax.grid(True, linestyle='--', alpha=0.3)
+    handles = [
+        Line2D([0],[0], marker='o', color='w',
+               markerfacecolor=base_colors[k], markersize=10,
+               label=f"Groupe {k+1}")
+        for k in range(4)
+    ]
+    ax.legend(handles=handles, loc='upper right')
+
+    ax.relim()
+    ax.autoscale_view()
+    ax.margins(2, 2)
+
+    plt.tight_layout()
+    plt.show()

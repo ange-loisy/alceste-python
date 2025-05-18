@@ -22,7 +22,7 @@ def load_corpus_from_path(path):
 def parse_arguments():
     parser = argparse.ArgumentParser(description="SVD Processing Interface")
     parser.add_argument("--path", help="Path to a folder to load corpus")
-    parser.add_argument("--function", choices=["process_svd", "process_svd_v2", "process_svd_v3"],
+    parser.add_argument("--function", choices=["process_svd", "process_svd_v2", "process_svd_v3", "process_svd_v4", "process_svd_v5"],
                         help="SVD processing function to run")
     parser.add_argument("--max-words", type=int, default=100, 
                         help="Maximum number of words to process")
@@ -35,6 +35,15 @@ def run_selected_function(function_name, corpus, max_words):
         utils.process_svd_v2(corpus, max_words)
     elif function_name == "process_svd_v3":
         utils.process_svd_v3(corpus, max_words)
+    elif function_name == "process_svd_v4":
+        utils.process_svd_v4(corpus, max_words, q=0.75, expo=2)
+    elif function_name == "process_svd_v5":
+        utils.process_svd_v5(corpus,
+    max_mots=150,
+    q=0.5,
+    expo=1,
+    n_iter=5,        # on boucle moins souvent
+    shift_frac=0.0005)
 
 def create_interface():
     root = tk.Tk()
@@ -43,7 +52,7 @@ def create_interface():
     tk.Label(root, text="Choose a processing function:").pack(pady=5)
     selected_function = tk.StringVar(value="process_svd")
     dropdown_function = ttk.Combobox(root, textvariable=selected_function, state="readonly")
-    dropdown_function['values'] = ("process_svd", "process_svd_v2", "process_svd_v3")
+    dropdown_function['values'] = ("process_svd", "process_svd_v2", "process_svd_v3", "process_svd_v4", "process_svd_v5")
     dropdown_function.pack(pady=5)
 
     tk.Label(root, text="Select a folder (custom corpus):").pack(pady=5)
@@ -58,7 +67,6 @@ def create_interface():
 
     tk.Button(root, text="Browse...", command=browse_path).pack(pady=5)
     
-    # Add max_words input field
     tk.Label(root, text="Maximum number of words:").pack(pady=5)
     max_words_var = tk.StringVar(value="100")
     entry_max_words = tk.Entry(root, textvariable=max_words_var, width=10)
