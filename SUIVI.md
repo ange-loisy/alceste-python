@@ -140,6 +140,8 @@
 
 - **Aristide** : liste des paramètres que l'on pourrait intégrer en s'inspirant des paramètres d'Iramuteq et temps pour comprendre ce qu'on fait les autres dans leur code lorsque je travaillais sur Iramuteq
 
+- **Candide** : renseignement et tests avec la base de données de Cemantix : ce ne sont pas des vecteurs de taille 32 mais de taille 500. Niveau complexité, il sera impossible d'appliquer les kmoyennes sur des vecteurs aussi grands sur un corpus de texte -> approche aléatoire. Pour la semaine prochaine : il faudra tester et voir si on a des résultats cohérents.
+
 
 
 ## Idéés
