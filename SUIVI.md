@@ -150,6 +150,9 @@
 
 - **Elias** : mise en place d'une v4 et d'une v5 : v5 concluante sur l'espacement des mots, algorithme contournant la librairie adjusttext qui ne montre aucun resulat pertinent
 
+### Semaine 9 :
+
+- **Aristide** : séance d'audit/ groupe audité : paleoclimat,secretaryai, variap-5g, audio-deepfake
 
 
 ## Idéés
