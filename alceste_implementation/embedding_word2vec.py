@@ -31,7 +31,6 @@ def dists_deter(dataset) :
     n = dataset.len()
     intstring = {}
     intnoc = {}
-    dists = np.zeros((n,n))
     count = 0
     sorted_list = []
     for s,noc in dataset :
@@ -40,12 +39,9 @@ def dists_deter(dataset) :
         count = count + 1
     for key1,s1 in intstring :
         for key2,s2 in intstring :
-            if key1 != key2 :
-                if dists[key1][key2] == 0 :
-                    tmp = distance(s1,s2)
-                    sorted_list.append((tmp,key1,key2))
-                    dists[key1][key2] = tmp
-                    dists[key2][key1] = tmp
+            if key2 > key1 :
+                tmp = distance(s1,s2)
+                sorted_list.append((tmp,key1,key2))
     return n,intstring,intnoc,sorted_list.sort()
 
 # Applique l'algorithme de classification hiérarchique ascendante de manière déterministe et renvoie le dictionnaire résultat de union find avec 50 classes restantes
