@@ -1,11 +1,10 @@
-uf = {}
-
-def create_elem (key,noc) :
+# Ce fichier implémente une structure de union find utilisant des dictionnaires utilisés pour embedding_word2vec
+def create_elem (uf,key,noc) :
     uf[key] = dict(parent=key, rang=noc)
 
-def union(key1,key2) :
-    rep1 = find(key1)
-    rep2 = find(key2)
+def union(uf,key1,key2) :
+    rep1 = find(uf,key1)
+    rep2 = find(uf,key2)
     if rep1 != rep2 :
         rang1 = uf[rep1]["rang"]
         rang2 = uf[rep2]["rang"]
@@ -16,11 +15,11 @@ def union(key1,key2) :
             uf[rep2]["parent"] = rep1
             uf[rep1]["rang"] = rang1 + rang2
 
-def find(key):
+def find(uf,key):
     if uf[key]["parent"] == key :
         return key
     else :
-        rep = find(uf[key]["parent"])
+        rep = find(uf,uf[key]["parent"])
         uf[key]["parent"] = rep
         return rep
     
