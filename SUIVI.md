@@ -150,10 +150,13 @@
 
 - **Elias** : mise en place d'une v4 et d'une v5 : v5 concluante sur l'espacement des mots, algorithme contournant la librairie adjusttext qui ne montre aucun resulat pertinent
 
-### Semaine 9 :
+### Semaine 10 :
 
 - **Aristide** : séance d'audit/ groupe audité : paleoclimat,secretaryai, variap-5g, audio-deepfake
 
+- **Candide** : implémentations de la méthode par embedding : ajout d'une première version de CHA qui semble correcte, bien qu'elle ne fusionne pas assez de classes et s'arrête visiblement trop vite (j'ai observé 204 classes au lieu de 50), implémentation d'un fichier unionfind.py utile dans l'algorithme de CHA
+-> résultats très prométeurs : reste à régler la question du nombre de classe et à réflechir à la visualisation
+-> difficultés à contacter Jean Philippe Fauconnier (j'ai pas trouvé son contact : le mieux que j'ai trouver c'est linkedin et faut payer pour contacter des gens donc pas ouf)
 
 ## Idéés
 - Réfléchir à une version en 3D
