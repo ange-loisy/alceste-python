@@ -411,7 +411,7 @@ def process_svd_v5(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02)
         idxs = np.argsort(-word_weights)[:max_mots]
 
     # 5. Préparation du colormap discret
-    base_colors = plt.cm.tab10.colors  # tuple de 10 couleurs RGBA
+    base_colors = plt.cm.tab10.colors
 
     # 6. Tracé initial
     fig, ax = plt.subplots(figsize=(20,16))

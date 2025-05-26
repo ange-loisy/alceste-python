@@ -40,9 +40,9 @@ def run_selected_function(function_name, corpus, max_words):
     elif function_name == "process_svd_v5":
         utils.process_svd_v5(corpus,
     max_mots=150,
-    q=0.5,
-    expo=1,
-    n_iter=5,        # on boucle moins souvent
+    q=0.75,
+    expo=1.5,
+    n_iter=20,        # on boucle moins souvent
     shift_frac=0.0005)
 
 def create_interface():
