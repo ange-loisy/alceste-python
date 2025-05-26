@@ -154,9 +154,16 @@
 
 - **Aristide** : séance d'audit/ groupe audité : paleoclimat,secretaryai, variap-5g, audio-deepfake
 
-- **Candide** : implémentations de la méthode par embedding : ajout d'une première version de CHA qui semble correcte, bien qu'elle ne fusionne pas assez de classes et s'arrête visiblement trop vite (j'ai observé 204 classes au lieu de 50), implémentation d'un fichier unionfind.py utile dans l'algorithme de CHA
--> résultats très prométeurs : reste à régler la question du nombre de classe et à réflechir à la visualisation
--> difficultés à contacter Jean Philippe Fauconnier (j'ai pas trouvé son contact : le mieux que j'ai trouver c'est linkedin et faut payer pour contacter des gens donc pas ouf)
+- **Candide** 
+    - implémentation de la méthode par embedding, implémentation d'un fichier unionfind.py utile dans l'algorithme de CHA : complexité n**2 avec n le nombre de mots après spacy
+        -> résultats très prométeurs : reste à réflechir à la visualisation
+        -> difficultés à contacter Jean Philippe Fauconnier (j'ai pas trouvé son contact : le mieux que j'ai trouver c'est linkedin et faut payer pour contacter des gens donc pas ouf)
+    - Premières observations de résultats concrets : il faut établir des banwords (les prénoms, "homme" entre autres)
+
+### Semaine 11 :
+
+- **Candide**
+    - ajout du fichier audio_transcribe_fr_mp3 qui retranscrit des fichiers audio en français à l'aide de whisper
 
 ## Idéés
 - Réfléchir à une version en 3D
