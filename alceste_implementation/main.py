@@ -48,30 +48,98 @@ def run_selected_function(function_name, corpus, max_words):
 def create_interface():
     root = tk.Tk()
     root.title("SVD Processing Interface")
+    root.geometry("550x500")  # Adjusted size for better spacing
+    root.configure(bg="#F0F0F0")  # Light gray background
 
-    tk.Label(root, text="Choose a processing function:").pack(pady=5)
+    # --- Theme Colors and Fonts ---
+    bg_color = "#F0F0F0"
+    text_color = "#333333"
+    entry_bg_color = "#FFFFFF"
+    entry_fg_color = "#000000"
+    button_bg_color = "#0078D4" # Blue accent
+    button_fg_color = "#FFFFFF"
+    button_active_bg_color = "#005A9E" # Darker blue
+    border_color = "#CCCCCC"
+
+    font_family = "Segoe UI"  # Fallback to Arial if Segoe UI is not available
+    try:
+        root.option_add("*Font", (font_family, 10))
+    except tk.TclError:
+        font_family = "Arial"
+        root.option_add("*Font", (font_family, 10))
+
+    header_font = (font_family, 12, "bold")
+    label_font = (font_family, 10)
+    button_font = (font_family, 10, "bold")
+    entry_font = (font_family, 10)
+
+    # --- ttk Style for Combobox ---
+    style = ttk.Style(root)
+    style.theme_use('clam') # A theme that allows more customization for ttk widgets
+
+    style.configure("TCombobox",
+                    fieldbackground=entry_bg_color,
+                    foreground=entry_fg_color,
+                    selectbackground=button_bg_color, # Color for selected item in dropdown
+                    selectforeground=button_fg_color,
+                    font=entry_font,
+                    padding=(5, 4)) # Internal padding for combobox text area
+    style.map("TCombobox",
+              fieldbackground=[('readonly', entry_bg_color)],
+              foreground=[('readonly', entry_fg_color)],
+              selectbackground=[('readonly', button_bg_color)],
+              selectforeground=[('readonly', button_fg_color)],
+              bordercolor=[('focus', button_bg_color), ('!focus', border_color)],
+              relief=[('focus', 'solid'), ('!focus', 'solid')]) # Ensure border is visible
+
+    # To style the dropdown arrow (somewhat limited without custom images)
+    style.configure('TCombobox.downarrow', background=button_bg_color, relief='flat')
+    style.map('TCombobox.downarrow', background=[('active', button_active_bg_color)])
+
+
+    # --- Main Content Frame ---
+    main_frame = tk.Frame(root, bg=bg_color, padx=20, pady=20)
+    main_frame.pack(expand=True, fill=tk.BOTH)
+
+    # --- Function Selection ---
+    tk.Label(main_frame, text="Choose a processing function:", font=header_font, bg=bg_color, fg=text_color).pack(pady=(0, 10), anchor="w")
     selected_function = tk.StringVar(value="process_svd")
-    dropdown_function = ttk.Combobox(root, textvariable=selected_function, state="readonly")
+    dropdown_function = ttk.Combobox(main_frame, textvariable=selected_function, state="readonly", width=40) # ttk.Combobox
     dropdown_function['values'] = ("process_svd", "process_svd_v2", "process_svd_v3", "process_svd_v4", "process_svd_v5")
-    dropdown_function.pack(pady=5)
+    dropdown_function.pack(pady=(0, 15), fill=tk.X, ipady=2) # ipady for internal padding
 
-    tk.Label(root, text="Select a folder (custom corpus):").pack(pady=5)
+    # --- Corpus Path Selection ---
+    tk.Label(main_frame, text="Select a folder (custom corpus):", font=header_font, bg=bg_color, fg=text_color).pack(pady=(10, 10), anchor="w")
+    
+    path_frame = tk.Frame(main_frame, bg=bg_color)
+    path_frame.pack(fill=tk.X, pady=(0,5))
+
     custom_path_var = tk.StringVar()
-    entry_custom_path = tk.Entry(root, textvariable=custom_path_var, width=50)
-    entry_custom_path.pack(pady=5)
+    entry_custom_path = tk.Entry(path_frame, textvariable=custom_path_var, width=35, font=entry_font,
+                                 bg=entry_bg_color, fg=entry_fg_color, relief="solid", borderwidth=1,
+                                 insertbackground=text_color) # Cursor color
+    entry_custom_path.pack(side=tk.LEFT, expand=True, fill=tk.X, ipady=5, padx=(0,10)) # ipady for height
 
     def browse_path():
         selected = filedialog.askdirectory(title="Select a Folder")
         if selected:
             custom_path_var.set(selected)
 
-    tk.Button(root, text="Browse...", command=browse_path).pack(pady=5)
+    browse_button = tk.Button(path_frame, text="Browse...", command=browse_path, font=button_font,
+                              bg=button_bg_color, fg=button_fg_color, relief="flat",
+                              activebackground=button_active_bg_color, activeforeground=button_fg_color,
+                              padx=10, pady=5)
+    browse_button.pack(side=tk.LEFT)
     
-    tk.Label(root, text="Maximum number of words:").pack(pady=5)
+    # --- Max Words Input ---
+    tk.Label(main_frame, text="Maximum number of words:", font=header_font, bg=bg_color, fg=text_color).pack(pady=(15, 10), anchor="w")
     max_words_var = tk.StringVar(value="100")
-    entry_max_words = tk.Entry(root, textvariable=max_words_var, width=10)
-    entry_max_words.pack(pady=5)
+    entry_max_words = tk.Entry(main_frame, textvariable=max_words_var, width=10, font=entry_font,
+                               bg=entry_bg_color, fg=entry_fg_color, relief="solid", borderwidth=1,
+                               insertbackground=text_color, justify=tk.CENTER)
+    entry_max_words.pack(pady=(0, 20), ipady=5) # ipady for height
 
+    # --- Run Button ---
     def on_run():
         path = custom_path_var.get().strip()
         if not path:
@@ -90,9 +158,36 @@ def create_interface():
         if corpus is None or len(corpus) == 0:
             messagebox.showerror("Error", "Failed to load corpus from the selected folder.")
             return
-        run_selected_function(selected_function.get(), corpus, max_words)
+        
+        # Simple loading/processing indicator
+        loading_label = tk.Label(main_frame, text="Processing...", font=(font_family, 10, "italic"), fg=button_bg_color, bg=bg_color)
+        loading_label.pack(pady=5)
+        root.update_idletasks()
 
-    tk.Button(root, text="Run", command=on_run).pack(pady=10)
+        try:
+            run_selected_function(selected_function.get(), corpus, max_words)
+            messagebox.showinfo("Success", "Processing complete!")
+        except Exception as e:
+            messagebox.showerror("Error", f"An error occurred during processing: {str(e)}")
+        finally:
+            loading_label.destroy()
+
+    run_button = tk.Button(main_frame, text="Run Analysis", command=on_run, font=button_font,
+                           bg=button_bg_color, fg=button_fg_color, relief="flat",
+                           activebackground=button_active_bg_color, activeforeground=button_fg_color,
+                           padx=20, pady=8)
+    run_button.pack(pady=(10, 0), fill=tk.X)
+
+    # Center the window
+    root.update_idletasks()
+    window_width = root.winfo_width()
+    window_height = root.winfo_height()
+    screen_width = root.winfo_screenwidth()
+    screen_height = root.winfo_screenheight()
+    x_cordinate = int((screen_width/2) - (window_width/2))
+    y_cordinate = int((screen_height/2) - (window_height/2))
+    root.geometry(f"{window_width}x{window_height}+{x_cordinate}+{y_cordinate-20}") # Move up slightly
+
     root.mainloop()
 
 def main():

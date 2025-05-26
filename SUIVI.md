@@ -154,6 +154,8 @@
 
 - **Aristide** : séance d'audit/ groupe audité : paleoclimat,secretaryai, variap-5g, audio-deepfake
 
+- **Ange** : séance d'audit
+
 - **Candide** 
     - implémentation de la méthode par embedding, implémentation d'un fichier unionfind.py utile dans l'algorithme de CHA : complexité n**2 avec n le nombre de mots après spacy
         -> résultats très prométeurs : reste à réflechir à la visualisation
@@ -164,6 +166,8 @@
 
 - **Candide**
     - ajout du fichier audio_transcribe_fr_mp3 qui retranscrit des fichiers audio en français à l'aide de whisper
+
+- **Ange** : Amélioration de l'UI/UX pour l'interface, début du poster de présentation
 
 ## Idéés
 - Réfléchir à une version en 3D
