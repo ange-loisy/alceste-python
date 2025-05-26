@@ -36,7 +36,7 @@ model = KeyedVectors.load_word2vec_format("frWac_no_postag_phrase_500_cbow_cut10
 # Paramètre de restriction aléatoire, compris entre 1 et 500 plus on est grand plus on est précis mais plus le temps de calcul est long
 coords_size = 32
 # Choisi le nombre de mots affichés au final
-n_print = 50
+n_print = 40
 
 
 def randn (n) :
@@ -112,19 +112,28 @@ def cha_deter(dataset) :
 def cha_proba(dataset) :
     uf_dict = {}
     n,intstring,intnoc,sorted_dists = dists_proba(dataset)
+    decount = n
     for s,key in intstring :
         uf.create_elem(uf_dict,key,intnoc(key))
     for d,key1,key2 in sorted_dists :
         if uf.find(uf_dict,key1) == key1 :
             if uf.find(uf_dict,key2) == key2 :
-                uf.union(uf_dict,key1,key2)
-                n = n-1
-        if n == n_print :
+                if key1 != "homme" :
+                    if key2 != "homme" :
+                        uf.union(uf_dict,key1,key2)
+                        decount -= 1
+        if decount == n_print :
             break
     return uf_dict
     
 dict_from_uf = cha_deter(distincts(text))
-print(dict_from_uf.__len__())
+count = 0
+for key,e in dict_from_uf.items() :
+    if dict_from_uf[key]["parent"] == key :
+        print(key)
+        print(e)
+        count += 1
+print(count)
 
 
 
