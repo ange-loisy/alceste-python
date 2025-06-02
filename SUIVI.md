@@ -179,6 +179,8 @@
 
 - **Elias** : Recherche de Corpus originaux et pertinents à tester avec les différentes svd.
 
+- **Aristide** : rrecherche de corpus
+
 ## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
