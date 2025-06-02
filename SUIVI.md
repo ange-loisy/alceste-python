@@ -173,6 +173,12 @@
 
 - **Elias** : tests de plusieurs jeux de paramètres, couleurs...
 
+### Semaine 12 :
+
+- **Ange** : modification de l'interface pour mettre le travail de Candide dessus ; on peut désormais browse un fichier mp3 dans l'interface. 
+
+- **Elias** : Recherche de Corpus originaux et pertinents à tester avec les différentes svd.
+
 ## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
