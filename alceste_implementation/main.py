@@ -139,24 +139,47 @@ def create_interface():
                                insertbackground=text_color, justify=tk.CENTER)
     entry_max_words.pack(pady=(0, 20), ipady=5) # ipady for height
 
+    # --- MP3 File Processing Section ---
+    # Separator line
+    separator = tk.Frame(main_frame, height=2, bg=border_color)
+    separator.pack(fill=tk.X, pady=(10, 20))
+    
+    tk.Label(main_frame, text="MP3 File Processing:", font=header_font, bg=bg_color, fg=text_color).pack(pady=(0, 10), anchor="w")
+    
+    mp3_path_frame = tk.Frame(main_frame, bg=bg_color)
+    mp3_path_frame.pack(fill=tk.X, pady=(0, 10))
+
+    mp3_path_var = tk.StringVar()
+    entry_mp3_path = tk.Entry(mp3_path_frame, textvariable=mp3_path_var, width=35, font=entry_font,
+                              bg=entry_bg_color, fg=entry_fg_color, relief="solid", borderwidth=1,
+                              insertbackground=text_color)
+    entry_mp3_path.pack(side=tk.LEFT, expand=True, fill=tk.X, ipady=5, padx=(0,10))
+
+    def browse_mp3():
+        selected = filedialog.askopenfilename(
+            title="Select an MP3 File",
+            filetypes=[("MP3 files", "*.mp3"), ("All files", "*.*")]
+        )
+        if selected:
+            mp3_path_var.set(selected)
+
+    browse_mp3_button = tk.Button(mp3_path_frame, text="Browse MP3", command=browse_mp3, font=button_font,
+                                  bg=button_bg_color, fg=button_fg_color, relief="flat",
+                                  activebackground=button_active_bg_color, activeforeground=button_fg_color,
+                                  padx=10, pady=5)
+    browse_mp3_button.pack(side=tk.LEFT)
+
     # --- Run Button ---
     def on_run():
-        path = custom_path_var.get().strip()
-        if not path:
-            messagebox.showerror("Error", "Please select a folder.")
+        mp3_path = mp3_path_var.get().strip()
+        corpus_path = custom_path_var.get().strip()
+        
+        # Check which type of processing to perform
+        if mp3_path and corpus_path:
+            messagebox.showerror("Error", "Please select either an MP3 file OR a folder, not both.")
             return
-            
-        try:
-            max_words = int(max_words_var.get())
-            if max_words <= 0:
-                raise ValueError("Max words must be positive")
-        except ValueError as e:
-            messagebox.showerror("Error", f"Invalid max words value: {str(e)}")
-            return
-            
-        corpus = load_corpus_from_path(path)
-        if corpus is None or len(corpus) == 0:
-            messagebox.showerror("Error", "Failed to load corpus from the selected folder.")
+        elif not mp3_path and not corpus_path:
+            messagebox.showerror("Error", "Please select either an MP3 file or a folder.")
             return
         
         # Simple loading/processing indicator
@@ -165,8 +188,28 @@ def create_interface():
         root.update_idletasks()
 
         try:
-            run_selected_function(selected_function.get(), corpus, max_words)
-            messagebox.showinfo("Success", "Processing complete!")
+            if mp3_path:
+                # Process MP3 file
+                if not os.path.exists(mp3_path):
+                    messagebox.showerror("Error", "The selected MP3 file does not exist.")
+                    return
+                utils.treatment_mp3(mp3_path)
+            else:
+                # Process corpus
+                try:
+                    max_words = int(max_words_var.get())
+                    if max_words <= 0:
+                        raise ValueError("Max words must be positive")
+                except ValueError as e:
+                    messagebox.showerror("Error", f"Invalid max words value: {str(e)}")
+                    return
+                    
+                corpus = load_corpus_from_path(corpus_path)
+                if corpus is None or len(corpus) == 0:
+                    messagebox.showerror("Error", "Failed to load corpus from the selected folder.")
+                    return
+                
+                run_selected_function(selected_function.get(), corpus, max_words)
         except Exception as e:
             messagebox.showerror("Error", f"An error occurred during processing: {str(e)}")
         finally:

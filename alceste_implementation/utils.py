@@ -477,3 +477,7 @@ def process_svd_v5(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02)
 
     plt.tight_layout()
     plt.show()
+
+#A TOI DE JOUER CANDIDE
+def treatment_mp3(mp3_path):
+    return
