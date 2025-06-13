@@ -181,6 +181,11 @@
 
 - **Aristide** : rrecherche de corpus
 
+- **Candide** : modification de l'algorithme de CHA pour que les centres des classes soient redéfinis à chaque fusion (partie1)
+
+### Semaine 13 :
+
+- **Candide** : modification CHA (partie2)
 ## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
