@@ -11,17 +11,21 @@ from scipy.cluster.hierarchy import linkage, fcluster
 from adjustText import adjust_text
 from sklearn.feature_extraction.text import CountVectorizer
 
-nlp = spacy.load("en_core_web_lg")
-nlp.max_length = 20000000
 
-import os
-import json
-import re
-import spacy
+def get_spacy_model(language):
+    """
+    Retourne un objet nlp spaCy selon la langue choisie.
+    """
+    if language=="French":
+        model_name = "fr_core_news_sm"
+    else:
+        model_name = "en_core_web_lg"
+    nlp = spacy.load(model_name)
+    nlp.max_length = 20000000
+    print(f"Using spaCy model: {model_name}")
+    return nlp
 
-
-
-def preprocess_text(text):
+def preprocess_text(text, nlp):
     """
     Lemmatisation, suppression des stop-words et ne garder que les tokens alphabétiques.
     """
@@ -120,6 +124,7 @@ def split_txt_on_markers(file_path, marker="****"):
         # Ne pas oublier d'ajouter le dernier document
         if current_doc is not None:
             docs.append(current_doc.strip())
+        print(f"Split {len(docs)} documents from {file_path}")
     except Exception as e:
         print(f"Error splitting TXT file {file_path}: {e}")
 
@@ -143,10 +148,8 @@ def extract_corpus_from_folder(folder, valid_extensions=(".txt", ".weechatlog", 
             continue
         file_path = os.path.join(folder, filename)
 
-        if filename.endswith(".txt"):
-            docs = extract_text_from_file(file_path)
-        else:
-            docs = extract_text_from_file(file_path)
+        
+        docs = extract_text_from_file(file_path)
 
         for i, doc in enumerate(docs):
             if doc.strip():
@@ -180,16 +183,16 @@ def extract_corpus(path, valid_extensions=(".txt", ".weechatlog", ".json")):
         return [], []
 
 
-def clean_corpus(path):
+def clean_corpus(path, language="English"):
     """
     Appelle extract_corpus(path) puis applique preprocess_text sur chaque document brut.
     Retourne :
       - cleaned_corpus = [texte_nettoyé_doc1, texte_nettoyé_doc2, ...]
       - filenames       = [ "nom#0", "nom#1", ... ]
     """
-    raw_corpus, filenames = extract_corpus_from_folder(path)
-    print(raw_corpus)
-    cleaned_corpus = [preprocess_text(text) for text in raw_corpus]
+    raw_corpus, filenames = extract_corpus(path)  # <-- Correction ici !
+    nlp = get_spacy_model(language)
+    cleaned_corpus = [preprocess_text(text, nlp) for text in raw_corpus]
     return cleaned_corpus, filenames
 
 

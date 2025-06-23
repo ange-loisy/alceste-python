@@ -185,7 +185,14 @@
 
 ### Semaine 13 :
 
+
 - **Candide** : modification CHA (partie2)
+
+- **Ange** : ajoout d'un paramètre de langues pour traiter les fichiers dans l'interface, debug de la prise en compte d'un seul fichier texte.
+
+
+
+
 ## Idéés
 - Réfléchir à une version en 3D
 - Réfléchir à appliquer ca à discours audio
