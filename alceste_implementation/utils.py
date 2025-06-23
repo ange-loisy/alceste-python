@@ -303,10 +303,11 @@ def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
     base_colors = plt.cm.tab10.colors
 
     # 6. Tracé initial
-    fig, ax = plt.subplots(figsize=(10,8), dpi=120)
+    fig, ax = plt.subplots(figsize=(12,8), dpi=120)
 
     # 7. Placement initial des textes
-    min_size, max_size = 8, 50
+    min_size = max(2, 10 - 0.02 * max_mots)
+    max_size = max(min_size + 1, 60 - 0.1 * max_mots)
     texts = []
     for i in idxs:
         x, y = G[i, 0], G[i, 1]
@@ -362,7 +363,7 @@ def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
     x0, x1 = min(xs), max(xs)
     y0, y1 = min(ys), max(ys)
     # marge en % de l'étendue
-    pad_frac = .35
+    pad_frac = 50/max_mots
     dx = (x1 - x0) * pad_frac
     dy = (y1 - y0) * pad_frac
 
