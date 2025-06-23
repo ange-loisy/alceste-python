@@ -206,6 +206,10 @@
     - intégration de la méthode au code principal, adaptation du format des données renvoyées
     - téléchargements de fichier audio pour la création d'un corpus audio
 
+- **Aristide 
+    - visio avec l'encadrante et le reste du groupe
+    - préparation de la présentation finale pour jeudi 
+
 
 
 
