@@ -1,7 +1,6 @@
 from gensim.models import KeyedVectors
 import math as m
 import numpy as np
-import unionfind as uf
 import spacy
 from sklearn.manifold import TSNE
 import matplotlib.pyplot as plt
@@ -38,7 +37,7 @@ model = KeyedVectors.load_word2vec_format("frWac_no_postag_phrase_500_cbow_cut10
 # Paramètre de restriction aléatoire, compris entre 1 et 500 plus on est grand plus on est précis mais plus le temps de calcul est long
 coords_size = 100
 # Choisi le nombre de mots affichés au final
-n_print = 40
+n_print = 50
 
 
 def randn (n) :
@@ -64,7 +63,7 @@ def distance_v (v1,v2) :
     return m.sqrt(res)
 
 def dimension_reduction(X) :
-    tsne = TSNE(n_components=2, random_state=42, perplexity=30, init="pca")
+    tsne = TSNE(n_components=2, random_state=42, perplexity=5, init="pca")
     X_tsne = tsne.fit_transform(X)
     tsne.kl_divergence_
     return X_tsne
@@ -79,44 +78,64 @@ def closest_elem_from_one_in_list(list,x) :
             res = i
     return res
 
-def closest_elems_in_dict(uf_dict) :
-    res1 = ""
-    res2 = ""
-    minx = 1000000000
-    s1 = random.choice(list(uf_dict.keys()))
-    while uf_dict[s1]["parent"] != s1 :
-        s1 = random.choice(list(uf_dict.keys()))
-    for (s2,(p2,r2,c2,l2)) in uf_dict.items() :
-        if s2 != s1 :
-            if uf_dict[s1][p2]==s1 :
-                if uf_dict[s2][p2]==s2 :
-                    tmp = distance_v(uf_dict[s1][c2],uf_dict[s2][c2])
-                    if tmp < minx :
-                        res1 = s1
-                        res2 = s2
-                        minx = tmp
-    return res1,res2
-    
+#
+
+#Implémentation des dictionnaires
+
+def create_elem (uf,key,noc,vec) :
+    uf[key] = {"rang":noc, "centre":vec, "elems":[key]}
+
+def union(uf,key1,key2) :
+    if key1 != key2 :
+        rang1 = uf[key1]["rang"]
+        rang2 = uf[key2]["rang"]
+        if rang2 > rang1 :
+            uf[key2]["rang"] = rang1 + rang2
+            uf[key2]["centre"] = uf[key2]["centre"] * rang2 / (rang1 + rang2) + uf[key1]["centre"] * rang1 / (rang1 + rang2)
+            uf[key2]["elems"] = uf[key2]["elems"] + uf[key1]["elems"]
+            del uf[key1]
+        else :
+            uf[key1]["rang"] = rang1 + rang2
+            uf[key1]["centre"] = uf[key2]["centre"] * rang2 / (rang1 + rang2) + uf[key1]["centre"] * rang1 / (rang1 + rang2)
+            uf[key1]["elems"] = uf[key2]["elems"] + uf[key1]["elems"]
+            del uf[key2]
+
 def init_dict(dataset) :
     res_dict = {}
     for s,noc in dataset.items() :
         try :
-            uf.create_elem(res_dict,s,noc,model.get_vector(s))
+            create_elem(res_dict,s,noc,model.get_vector(s))
         except :
             ()
     return res_dict
+
+def merge_closest_elems(classes,n) :
+    res1 = ""
+    res2 = ""
+    minx = 1000000000
+    s1 = random.choice(list(classes.keys()))
+    while classes[s1]["rang"] > n/16                                             :
+        s1 = random.choice(list(classes.keys()))
+    for s2 in classes.keys() :
+        if s2 != s1 :
+            if classes[s2]["rang"] < n/16 :
+                tmp = distance_v(classes[s1]["centre"],classes[s2]["centre"])
+                if tmp < minx :
+                    res1 = s1
+                    res2 = s2
+                    minx = tmp
+    union(classes,res1,res2)
+
+#
 
 def cha_main (text) :
     dataset = distincts(text)
     classes = init_dict(dataset)
     print("initialisation terminée")
-    n_classes = dataset.__len__()
+    n_classes_initiales = dataset.__len__()
+    n_classes = n_classes_initiales
     while n_classes > n_print :
-        merge1,merge2 = closest_elems_in_dict(classes)
-        print(merge1)
-        print(merge2)
-        print("----")
-        uf.union(classes,merge1,merge2)
+        merge_closest_elems(classes,n_classes_initiales)
         n_classes -= 1
     print("phase de fusion terminée")
     strings = []
@@ -133,4 +152,3 @@ def cha_main (text) :
     vectors_array = np.array(vectors)
     vectors_array = dimension_reduction(vectors_array)
     return strings_array,vectors_array,sizes_array
-    
