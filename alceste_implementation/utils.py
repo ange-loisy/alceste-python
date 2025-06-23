@@ -10,6 +10,7 @@ from matplotlib.lines import Line2D
 from scipy.cluster.hierarchy import linkage, fcluster
 from adjustText import adjust_text
 from sklearn.feature_extraction.text import CountVectorizer
+import whisper
 
 
 def get_spacy_model(language):
@@ -633,6 +634,11 @@ def process_svd_v5(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02)
     plt.tight_layout()
     plt.show()
 
-#A TOI DE JOUER CANDIDE
 def treatment_mp3(mp3_path):
-    return
+    fichier_audio = mp3_path
+    modele = whisper.load_model("small")
+    resultat = modele.transcribe(fichier_audio, language="fr")
+    f = open(mp3_path+".txt","w")
+    f.write(resultat["text"])
+    f.close
+    return resultat["text"]
