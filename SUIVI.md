@@ -61,7 +61,6 @@
     - identification des axes principaux : détermination des axes qui expliquent le mieux la variance
 
 ### Semaine 4 : 
-
 - **Aristide**
     - Détection des groupes potentiels : détection des groupes d'UCE proches
 
@@ -75,7 +74,6 @@
     - En déplacement personnel, absent toute la semaine. Néanmoins des échanges avec le reste du groupe sur quelles types d'AFC privilégier.
 
 ### Semaine 5 :
-
 - **Candide**
     - Continuation de la recherche de bugs avec Ange, modifications de paramètres, et gestion de l'affichage sur un fichier à part test_candide.py (obsolète maintenant)
 
@@ -89,7 +87,6 @@
     - Papiers sur AFC, et différents types d'affichage tels que WordCloud
 
 ### Semaine 6 :
-
 - **Ange**
     - Création d'une interface capable de laisser à l'utilisateur le choix de l'AFC à utiliser pour visualiser son corpus.
 
@@ -142,21 +139,27 @@
     - Absent cette semaine pour raison personnelles, cependant aide à la rédaction du rapport
 
 ### Semaine 9 :
-- **Ange** : Travaux sur la fluidité de l'interface, une version compatible avec des fichiers mp3 pour faire le lien avec le travail de Candide
+- **Ange** 
+    -Travaux sur la fluidité de l'interface, une version compatible avec des fichiers mp3 pour faire le lien avec le travail de Candide
 
-- **Aristide** : liste des paramètres que l'on pourrait intégrer en s'inspirant des paramètres d'Iramuteq et temps pour comprendre ce qu'on fait les autres dans leur code lorsque je travaillais sur Iramuteq
+- **Aristide** 
+    -liste des paramètres que l'on pourrait intégrer en s'inspirant des paramètres d'Iramuteq et temps pour comprendre ce qu'on fait les autres dans leur code lorsque je travaillais sur Iramuteq
 
-- **Candide** : renseignement et tests avec la base de données de Cemantix : ce ne sont pas des vecteurs de taille 32 mais de taille 500. Niveau complexité, il sera impossible d'appliquer les kmoyennes sur des vecteurs aussi grands sur un corpus de texte -> approche aléatoire. Pour la semaine prochaine : il faudra tester et voir si on a des résultats cohérents.
+- **Candide**
+    -renseignement et tests avec la base de données de Cemantix : ce ne sont pas des vecteurs de taille 32 mais de taille 500. Niveau complexité, il sera impossible d'appliquer les kmoyennes sur des vecteurs aussi grands sur un corpus de texte -> approche aléatoire. Pour la semaine prochaine : il faudra tester et voir si on a des résultats cohérents.
 
-- **Elias** : mise en place d'une v4 et d'une v5 : v5 concluante sur l'espacement des mots, algorithme contournant la librairie adjusttext qui ne montre aucun resulat pertinent
+- **Elias** 
+    -mise en place d'une v4 et d'une v5 : v5 concluante sur l'espacement des mots, algorithme contournant la librairie adjusttext qui ne montre aucun resulat pertinent
 
 ### Semaine 10 :
+- **Aristide** 
+    -séance d'audit/ groupe audité : paleoclimat,secretaryai, variap-5g, audio-deepfake
 
-- **Aristide** : séance d'audit/ groupe audité : paleoclimat,secretaryai, variap-5g, audio-deepfake
+- **Ange** 
+    -séance d'audit
 
-- **Ange** : séance d'audit
-
-- **Elias** : séance d'audit
+- **Elias** 
+    -séance d'audit
 
 - **Candide** 
     - implémentation de la méthode par embedding, implémentation d'un fichier unionfind.py utile dans l'algorithme de CHA : complexité n**2 avec n le nombre de mots après spacy
@@ -165,30 +168,41 @@
     - Premières observations de résultats concrets : il faut établir des banwords (les prénoms, "homme" entre autres)
 
 ### Semaine 11 :
-
 - **Candide**
     - ajout du fichier audio_transcribe_fr_mp3 qui retranscrit des fichiers audio en français à l'aide de whisper
 
-- **Ange** : Amélioration de l'UI/UX pour l'interface, début du poster de présentation
+- **Ange** 
+    - Amélioration de l'UI/UX pour l'interface, début du poster de présentation
 
-- **Elias** : tests de plusieurs jeux de paramètres, couleurs...
+- **Elias** 
+    - tests de plusieurs jeux de paramètres, couleurs...
 
 ### Semaine 12 :
+- **Ange** 
+    - modification de l'interface pour mettre le travail de Candide dessus ; on peut désormais browse un fichier mp3 dans l'interface. 
 
-- **Ange** : modification de l'interface pour mettre le travail de Candide dessus ; on peut désormais browse un fichier mp3 dans l'interface. 
+- **Elias** 
+    - Recherche de Corpus originaux et pertinents à tester avec les différentes svd.
 
-- **Elias** : Recherche de Corpus originaux et pertinents à tester avec les différentes svd.
+- **Aristide** 
+    - recherche de corpus
 
-- **Aristide** : rrecherche de corpus
-
-- **Candide** : modification de l'algorithme de CHA pour que les centres des classes soient redéfinis à chaque fusion (partie1)
+- **Candide** 
+    - modification de l'algorithme de CHA pour que les centres des classes soient redéfinis à chaque fusion (partie1)
 
 ### Semaine 13 :
+- **Candide** 
+    - modification CHA (partie2)
 
+- **Ange** 
+    - ajoout d'un paramètre de langues pour traiter les fichiers dans l'interface, debug de la prise en compte d'un seul fichier texte.
 
-- **Candide** : modification CHA (partie2)
+### Semaine 14 :
+- **Candide**
+    - debuggage de la méthode Cemantix
+    - intégration de la méthode au code principal, adaptation du format des données renvoyées
+    - téléchargements de fichier audio pour la création d'un corpus audio
 
-- **Ange** : ajoout d'un paramètre de langues pour traiter les fichiers dans l'interface, debug de la prise en compte d'un seul fichier texte.
 
 
 
