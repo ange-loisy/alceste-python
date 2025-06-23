@@ -9,7 +9,7 @@ import random
 
 # Il est possible d'installer le .bin de 2Gb le plus performant depuis ce lien https://embeddings.net/embeddings/frWac_no_postag_phrase_500_cbow_cut10.bin
 # Il y a un modèle de base disponible sur le git
-
+print("Chargement du modèle de vecteurs de mots...")
 #
 
 nlp = spacy.load("fr_dep_news_trf")
@@ -134,3 +134,15 @@ def cha_main (text) :
     vectors_array = dimension_reduction(vectors_array)
     return strings_array,vectors_array,sizes_array
     
+text_path= "C:/Users/angel/Desktop/analyse-texte/corpus_de_textes/speech.txt"
+def main():
+    with open(text_path, "r", encoding="utf-8") as file:
+        text = file.read()
+    print("Traitement du texte...")
+    strings, vectors, sizes = cha_main(text)
+    print("Strings:", strings)
+    print("Vectors:", vectors)
+    print("Sizes:", sizes)
+
+if __name__ == "__main__":
+    main()
