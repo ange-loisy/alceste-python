@@ -35,7 +35,7 @@ def load_corpus_from_path(path, language="English"):
 def parse_arguments():
     parser = argparse.ArgumentParser(description="SVD Processing Interface")
     parser.add_argument("--path", help="Path to a folder or file to load corpus")
-    parser.add_argument("--function", choices=["process_svd", "process_svd_v2", "process_svd_v3", "process_svd_v4", "process_svd_v5"],
+    parser.add_argument("--function", choices=["process_svd"],
                         help="SVD processing function to run")
     parser.add_argument("--max-words", type=int, default=100, 
                         help="Maximum number of words to process")
@@ -43,20 +43,14 @@ def parse_arguments():
 
 def run_selected_function(function_name, corpus, max_words):
     if function_name == "process_svd":
-        utils.process_svd(corpus, max_words)
-    elif function_name == "process_svd_v2":
-        utils.process_svd_v2(corpus, max_words)
-    elif function_name == "process_svd_v3":
-        utils.process_svd_v3(corpus, max_words)
-    elif function_name == "process_svd_v4":
-        utils.process_svd_v4(corpus, max_words, q=0.75, expo=2)
-    elif function_name == "process_svd_v5":
-        utils.process_svd_v5(corpus,
-                             max_mots=200,
+        utils.process_svd(corpus,
+                             max_words,
                              q=0.5,
                              expo=1.4,
-                             n_iter=500,        # on boucle moins souvent
+                             n_iter=500,
                              shift_frac=0.002)
+    elif function_name == "???":
+        return
 
 def create_interface():
     root = tk.Tk()
@@ -295,5 +289,4 @@ def main():
         create_interface()
 
 if __name__ == "__main__":
-    main()
     main()
