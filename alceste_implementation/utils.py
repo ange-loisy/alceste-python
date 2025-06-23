@@ -274,7 +274,7 @@ def calc_afc(data):
     return F, G, col_sums, contrib_col
 
 
-def process_svd_v5(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
+def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
     # 1. AFC (on masque la sortie console)
     with contextlib.redirect_stdout(io.StringIO()):
         data_matrix, vectorizer = create_matrix(corpus)
