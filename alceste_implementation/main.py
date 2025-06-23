@@ -41,7 +41,7 @@ def parse_arguments():
                         help="Maximum number of words to process")
     return parser.parse_args()
 
-def run_selected_function(function_name, corpus, max_words):
+def run_selected_function(function_name, corpus, max_words, custom_path=None):
     if function_name == "process_svd":
         utils.process_svd(corpus,
                              max_words,
@@ -49,7 +49,13 @@ def run_selected_function(function_name, corpus, max_words):
                              expo=1.4,
                              n_iter=500,
                              shift_frac=0.002)
-    elif function_name == "???":
+    elif function_name == "cemantix_method":
+        import embedding_word2vec as em
+        if custom_path is not None:
+            em.cemantix_method(custom_path)
+        else:
+            print("Aucun chemin de fichier texte fourni pour cemantix_method.")
+    else:
         return
 
 def create_interface():
@@ -108,7 +114,7 @@ def create_interface():
     tk.Label(main_frame, text="Choose a processing function:", font=header_font, bg=bg_color, fg=text_color).pack(pady=(0, 10), anchor="w")
     selected_function = tk.StringVar(value="process_svd")
     dropdown_function = ttk.Combobox(main_frame, textvariable=selected_function, state="readonly", width=40)
-    dropdown_function['values'] = ("process_svd")
+    dropdown_function['values'] = ("process_svd", "cemantix_method")
     dropdown_function.pack(pady=(0, 15), fill=tk.X, ipady=2)
 
     # --- Sélection de la langue ---
@@ -218,7 +224,6 @@ def create_interface():
                     return
                 utils.treatment_mp3(mp3_path)
             else:
-                # Traitement du corpus (fichier ou dossier)
                 try:
                     max_words = int(max_words_var.get())
                     if max_words <= 0:
@@ -226,13 +231,15 @@ def create_interface():
                 except ValueError as e:
                     messagebox.showerror("Error", f"Invalid max words value: {str(e)}")
                     return
-                    
                 corpus = load_corpus_from_path(corpus_path, language=language)
                 if corpus is None or len(corpus) == 0:
                     messagebox.showerror("Error", "Failed to load corpus from the selected file/folder.")
                     return
-                
-                run_selected_function(selected_function.get(), corpus, max_words)
+                # Appel de la fonction sélectionnée
+                if selected_function.get() == "cemantix_method":
+                    run_selected_function(selected_function.get(), corpus, max_words, custom_path=corpus_path)
+                else:
+                    run_selected_function(selected_function.get(), corpus, max_words)
         except Exception as e:
             messagebox.showerror("Error", f"An error occurred during processing: {str(e)}")
         finally:

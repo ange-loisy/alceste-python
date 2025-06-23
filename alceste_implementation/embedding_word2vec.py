@@ -6,124 +6,120 @@ import spacy
 from sklearn.manifold import TSNE
 import matplotlib.pyplot as plt
 import random
+import os
 
 # Il est possible d'installer le .bin de 2Gb le plus performant depuis ce lien https://embeddings.net/embeddings/frWac_no_postag_phrase_500_cbow_cut10.bin
 # Il y a un modèle de base disponible sur le git
-print("Chargement du modèle de vecteurs de mots...")
+print("Module chargé. Prêt à traiter le texte et charger les modèles à la demande.")
 #
 
-nlp = spacy.load("fr_dep_news_trf")
-nlp.max_length = 20000000
-
-def preprocess_text(text):
+def preprocess_text(text, nlp):
     doc = nlp(text.lower())
     tokens = [token.lemma_ for token in doc if not token.is_stop and token.is_alpha]
     return " ".join(tokens)
 
 #
 
-def distincts(text) :
-    preprocessed_text = preprocess_text(text)
+def distincts(text, nlp):
+    preprocessed_text = preprocess_text(text, nlp)
     ts = preprocessed_text.split(" ")
     res = {}
-    for word in ts :
-        if res.__contains__(word) :
+    for word in ts:
+        if word in res:
             res[word] = res[word] + 1
-        else :
-            res[word] = 1 
+        else:
+            res[word] = 1
     return res
 
-# Changer le string par "...cut10.bin" pour le bin de 2GB
-model = KeyedVectors.load_word2vec_format("frWac_no_postag_phrase_500_cbow_cut100.bin", binary=True, unicode_errors="ignore")
 # Paramètre de restriction aléatoire, compris entre 1 et 500 plus on est grand plus on est précis mais plus le temps de calcul est long
 coords_size = 100
 # Choisi le nombre de mots affichés au final
 n_print = 40
 
 
-def randn (n) :
-    res = [i for i in range (500)]
+def randn(n):
+    res = [i for i in range(500)]
     np.random.shuffle(res)
     return res[0:n]
 
-def init_rand ():
+def init_rand():
     return randn(coords_size)
 
-def distance_n (tab,x,y) :
+def distance_n(tab, x, y, model):
     res = 0
     x = model.get_vector(x)
     y = model.get_vector(y)
-    for i in tab :
-        res += (x[i]- y[i])**2
+    for i in tab:
+        res += (x[i] - y[i]) ** 2
     return m.sqrt(res)
 
-def distance_v (v1,v2) :
+def distance_v(v1, v2):
     res = 0
-    for i in range (500) :
-        res += (v1[i] - v2[i])**2
+    for i in range(500):
+        res += (v1[i] - v2[i]) ** 2
     return m.sqrt(res)
 
-def dimension_reduction(X) :
+def dimension_reduction(X):
     tsne = TSNE(n_components=2, random_state=42, perplexity=30, init="pca")
     X_tsne = tsne.fit_transform(X)
     tsne.kl_divergence_
     return X_tsne
 
-def closest_elem_from_one_in_list(list,x) :
+def closest_elem_from_one_in_list(list, x, model):
     res = ""
     minx = 100000000
-    for i in list :
-        tmp = distance_v(x,model.get_vector(i))
-        if tmp < minx :
+    for i in list:
+        tmp = distance_v(x, model.get_vector(i))
+        if tmp < minx:
             minx = tmp
             res = i
     return res
 
-def closest_elems_in_dict(uf_dict) :
+def closest_elems_in_dict(uf_dict, model):
     res1 = ""
     res2 = ""
     minx = 1000000000
     s1 = random.choice(list(uf_dict.keys()))
-    while uf_dict[s1]["parent"] != s1 :
+    while uf_dict[s1]["parent"] != s1:
         s1 = random.choice(list(uf_dict.keys()))
-    for (s2,(p2,r2,c2,l2)) in uf_dict.items() :
-        if s2 != s1 :
-            if uf_dict[s1][p2]==s1 :
-                if uf_dict[s2][p2]==s2 :
-                    tmp = distance_v(uf_dict[s1][c2],uf_dict[s2][c2])
-                    if tmp < minx :
+    for (s2, (p2, r2, c2, l2)) in uf_dict.items():
+        if s2 != s1:
+            if uf_dict[s1][p2] == s1:
+                if uf_dict[s2][p2] == s2:
+                    tmp = distance_v(uf_dict[s1][c2], uf_dict[s2][c2])
+                    if tmp < minx:
                         res1 = s1
                         res2 = s2
                         minx = tmp
-    return res1,res2
-    
-def init_dict(dataset) :
+    return res1, res2
+
+def init_dict(dataset, model):
     res_dict = {}
-    for s,noc in dataset.items() :
-        try :
-            uf.create_elem(res_dict,s,noc,model.get_vector(s))
-        except :
+    for s, noc in dataset.items():
+        try:
+            uf.create_elem(res_dict, s, noc, model.get_vector(s))
+        except:
             ()
     return res_dict
 
-def cha_main (text) :
-    dataset = distincts(text)
-    classes = init_dict(dataset)
+def cha_main(text, nlp, model):
+    dataset = distincts(text, nlp)
+    classes = init_dict(dataset, model)
     print("initialisation terminée")
-    n_classes = dataset.__len__()
-    while n_classes > n_print :
-        merge1,merge2 = closest_elems_in_dict(classes)
+    n_classes = len(dataset)
+    while n_classes > n_print:
+        merge1, merge2 = closest_elems_in_dict(classes, model)
         print(merge1)
         print(merge2)
         print("----")
-        uf.union(classes,merge1,merge2)
+        uf.union(classes, merge1, merge2)
         n_classes -= 1
     print("phase de fusion terminée")
     strings = []
     sizes = []
     vectors = []
-    for key in classes.keys() :
-        mot_assoc = closest_elem_from_one_in_list(classes[key]["elems"],classes[key]["centre"])
+    for key in classes.keys():
+        mot_assoc = closest_elem_from_one_in_list(classes[key]["elems"], classes[key]["centre"], model)
         v_assoc = model.get_vector(mot_assoc)
         strings.append(mot_assoc)
         sizes.append(classes[key]["rang"])
@@ -132,17 +128,107 @@ def cha_main (text) :
     sizes_array = np.array(sizes)
     vectors_array = np.array(vectors)
     vectors_array = dimension_reduction(vectors_array)
-    return strings_array,vectors_array,sizes_array
-    
-text_path= "C:/Users/angel/Desktop/analyse-texte/corpus_de_textes/speech.txt"
-def main():
-    with open(text_path, "r", encoding="utf-8") as file:
+    return strings_array, vectors_array, sizes_array
+
+def cemantix_method(path):
+    """
+    Charge le texte depuis le chemin donné (fichier texte), applique la méthode cemantix,
+    puis effectue le clustering et l'affichage 2D comme dans process_svd.
+    """
+    print("Chargement du modèle de vecteurs de mots...")
+    model = KeyedVectors.load_word2vec_format("frWac_no_postag_phrase_500_cbow_cut100.bin", binary=True, unicode_errors="ignore")
+    print("Chargement du modèle spaCy...")
+    nlp = spacy.load("fr_dep_news_trf")
+    nlp.max_length = 20000000
+    with open(path, "r", encoding="utf-8") as file:
         text = file.read()
     print("Traitement du texte...")
-    strings, vectors, sizes = cha_main(text)
+    strings, vectors, sizes = cha_main(text, nlp, model)
     print("Strings:", strings)
     print("Vectors:", vectors)
     print("Sizes:", sizes)
+    # --- CLUSTERING & AFFICHAGE (reprend process_svd) ---
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    from scipy.cluster.hierarchy import linkage, fcluster
+    from adjustText import adjust_text
+    import numpy as np
+    base_colors = plt.cm.tab10.colors
+    n_words = len(strings)
+    # Clustering Ward sur les coordonnées 2D
+    Z = linkage(vectors[:, :2], method="ward")
+    n_clusters = 4
+    clusters = fcluster(Z, n_clusters, criterion="maxclust")
+    # Paramètres de taille similaires à process_svd
+    alpha = 0.5
+    min0, max0 = 8, 50
+    min_limit = 4
+    max_limit = 30
+    A_min = (min0 - min_limit) * (n_words ** alpha)
+    A_max = (max0 - max_limit) * (n_words ** alpha)
+    min_size = min_limit + A_min * (n_words ** -alpha)
+    max_size = max_limit + A_max * (n_words ** -alpha)
+    # Normalisation des tailles
+    sizes = np.array(sizes)
+    sizes_norm = (sizes - sizes.min()) / (sizes.max() - sizes.min() + 1e-8)
+    sizes_plot = min_size + (max_size - min_size) * sizes_norm
+    fig, ax = plt.subplots(figsize=(12,8), dpi=120)
+    texts = []
+    for i, (word, (x, y), sz) in enumerate(zip(strings, vectors, sizes_plot)):
+        col = base_colors[clusters[i] % len(base_colors)]
+        txt = ax.text(x, y, word, fontsize=sz, color=col, ha='center', va='center')
+        texts.append(txt)
+    ax.scatter(vectors[:,0], vectors[:,1], alpha=0.1, color="#222")
+    # Répulsion manuelle légère (comme process_svd)
+    renderer = fig.canvas.get_renderer()
+    n_iter = 50
+    shift_frac = 0.02
+    for _ in range(n_iter):
+        bboxes = [txt.get_window_extent(renderer) for txt in texts]
+        moved = False
+        for i in range(len(texts)):
+            for j in range(i+1, len(texts)):
+                if bboxes[i].overlaps(bboxes[j]):
+                    ci = bboxes[i].get_points().mean(axis=0)
+                    cj = bboxes[j].get_points().mean(axis=0)
+                    d = ci - cj
+                    if np.allclose(d, 0):
+                        d = np.random.randn(2)
+                    d /= np.linalg.norm(d)
+                    dx, dy = d * shift_frac
+                    xi, yi = texts[i].get_position()
+                    xj, yj = texts[j].get_position()
+                    texts[i].set_position((xi + dx, yi + dy))
+                    texts[j].set_position((xj - dx, yj - dy))
+                    moved = True
+        if not moved:
+            break
+    # Finitions : grille, légende, marges
+    ax.grid(True, linestyle='--', alpha=0.3)
+    handles = [
+        Line2D([0],[0], marker='o', color='w',
+               markerfacecolor=base_colors[k], markersize=10,
+               label=f"Groupe {k+1}")
+        for k in range(n_clusters)
+    ]
+    ax.legend(handles=handles, loc='best')
+    xs = [t.get_position()[0] for t in texts]
+    ys = [t.get_position()[1] for t in texts]
+    x0, x1 = min(xs), max(xs)
+    y0, y1 = min(ys), max(ys)
+    pad_frac = 60 / n_words
+    dx = (x1 - x0) * pad_frac
+    dy = (y1 - y0) * pad_frac
+    ax.set_xlim(x0 - dx, x1 + dx)
+    ax.set_ylim(y0 - dy, y1 + dy)
+    ax.set_aspect('equal', adjustable='datalim')
+    ax.margins(2,2)
+    plt.tight_layout()
+    ax.set_title("Projection 2D des mots (cemantix_method, clustering)")
+    plt.show()
+    return strings, vectors, sizes
 
 if __name__ == "__main__":
-    main()
+    # Pour test manuel :
+    test_path = "C:/Users/angel/Desktop/analyse-texte/corpus_de_textes/speech.txt"
+    cemantix_method(test_path)
