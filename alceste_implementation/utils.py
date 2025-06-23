@@ -208,11 +208,11 @@ def clean_corpus(path, language="English"):
 # découpé automatiquement là où la ligne commençait par "****".
 
 
-
 def create_matrix(corpus):
     vectorizer = CountVectorizer(binary=False)
     X = vectorizer.fit_transform(corpus)
     return pd.DataFrame(X.toarray(), columns=vectorizer.get_feature_names_out()), vectorizer
+
 
 def calc_afc(data):
     """
@@ -272,274 +272,7 @@ def calc_afc(data):
     return F, G, col_sums, contrib_col
 
 
-def process_svd(corpus,max):
-    # Suppress verbose output during SVD computation
-    with contextlib.redirect_stdout(io.StringIO()):
-        data_matrix, vectorizer = create_matrix(corpus)
-        F, G, word_weights, contrib_words = calc_afc(data_matrix)
-        words = vectorizer.get_feature_names_out()
-        # Perform hierarchical clustering on the first two SVD dimensions
-        Z_words = linkage(G[:, :2], method="ward")
-        num_clusters = 4
-        word_clusters = fcluster(Z_words, num_clusters, criterion="maxclust")
-    
-    # Define colors for clusters
-    colors = ['green', 'purple', 'red', 'cyan', 'orange', 'blue']
-    cluster_colors = {i+1: colors[i % len(colors)] for i in range(num_clusters)}
-    
-    # Calculate explained variance for display purposes
-    explained_variance = np.round(100 * np.square(G).sum(axis=0) / np.square(G).sum(), 2)
-    # Ensure explained_variance has at least 2 values (2 factors)
-    if len(explained_variance) < 2:
-        explained_variance = np.append(explained_variance, 0.0)
-    
-    plt.figure(figsize=(22, 18))
-    plt.axhline(y=0, color='k', linestyle='-', alpha=0.3)
-    plt.axvline(x=0, color='k', linestyle='-', alpha=0.3)
-    plt.xlabel(f'Facteur 1 - {explained_variance[0]}%', fontsize=14)
-    plt.ylabel(f'Facteur 2 - {explained_variance[1]}%', fontsize=14)
-    plt.title('Analyse Factorielle des Correspondances', fontsize=18)
-    
-    # Filter for words with weight above the 50th percentile
-    min_weight = np.percentile(word_weights, 50)
-    max_words_to_show = max
-    significant_words_idx = np.where(word_weights > min_weight)[0]
-    if len(significant_words_idx) > max_words_to_show:
-        significant_words_idx = np.argsort(-word_weights)[:max_words_to_show]
-    
-    texts = []
-    for idx in significant_words_idx:
-        x, y = G[idx, 0], G[idx, 1]
-        cluster = word_clusters[idx]
-        color = cluster_colors[cluster]
-        weight_normalized = (word_weights[idx] - min_weight) / (word_weights.max() - min_weight)
-        text_size = 8 + 12 * weight_normalized
-        t = plt.text(x, y, words[idx], fontsize=text_size, color=color,
-                     ha='center', va='center', alpha=min(0.8 + 0.2 * weight_normalized, 1.0))
-        texts.append(t)
-    
-    # Adjust texts to reduce overlap
-    adjust_text(texts, 
-                arrowprops=dict(arrowstyle='-', color='none'),
-                expand_text=(1.03, 1.03),     
-                expand_points=(1.02, 1.02),  
-                force_text=(0.4, 0.4),        
-                force_points=(0.4, 0.4),      
-                only_move={'points':'xy', 'texts':'xy'},  
-                lim=500)
-    plt.grid(True, linestyle='--', alpha=0.3)
-    
-    # Build legend for clusters
-    legend_elements = [Line2D([0], [0], marker='o', color='w', 
-                              markerfacecolor=cluster_colors[i+1],
-                              markersize=10, label=f'Groupe {i+1}') 
-                       for i in range(num_clusters)]
-    plt.legend(handles=legend_elements, loc='upper right')
-    
-    # Set limits with a small margin
-    x_range = G[:, 0].max() - G[:, 0].min()
-    y_range = G[:, 1].max() - G[:, 1].min()
-    plt.xlim(G[:, 0].min() - 0.1*x_range, G[:, 0].max() + 0.1*x_range)
-    plt.ylim(G[:, 1].min() - 0.1*y_range, G[:, 1].max() + 0.1*y_range)
-    
-    plt.tight_layout()
-    plt.show()
-
-
-def process_svd_v2(corpus, max):
-    # Preprocess documents before creating the matrix
-    processed_docs = [preprocess_text(doc) for doc in corpus]
-    data, _ = create_matrix(processed_docs)
-    
-    F, G, col_sums, _ = calc_afc(data)
-    
-    # Select the top "max" words by importance (col_sums)
-    if isinstance(col_sums, pd.Series):
-        top_indices = col_sums.nlargest(max).index
-    else:
-        top_indices = np.argsort(-col_sums)[:max]
-    
-    # Extract coordinates for the selected words (assumed to correspond by index)
-    top_G = G[top_indices, :2]
-    x_coords, y_coords = top_G[:, 0], top_G[:, 1]
-    labels = [data.columns[i] for i in top_indices]  # Use column names as labels
-    
-    fig, ax = plt.subplots(figsize=(10, 8))
-    ax.scatter(x_coords, y_coords, alpha=0)
-    
-    texts = [ax.text(x, y, label, fontsize=12) for x, y, label in zip(x_coords, y_coords, labels)]
-    adjust_text(texts, arrowprops=dict(arrowstyle="-", color="gray", lw=0.5))
-    
-    ax.set_xlabel("Facteur 1")
-    ax.set_ylabel("Facteur 2")
-    ax.set_title(f"Représentation des mots selon l'AFC (Top {max} mots)")
-    
-    plt.show()
-
-
-def process_svd_v3(corpus,max):
-    with contextlib.redirect_stdout(io.StringIO()):
-        data_matrix, vectorizer = create_matrix(corpus)
-        F, G, word_weights, contrib_words = calc_afc(data_matrix)
-        words = vectorizer.get_feature_names_out()
-    
-    # Guard: If we don't have at least 2 dimensions, stop and warn
-    if G.shape[1] < 2:
-        print("⚠️ Not enough dimensions in SVD output (only one component). Cannot plot 2D projection.")
-        return
-
-    Z_words = linkage(G[:, :2], method="ward")
-    num_clusters = 4
-    word_clusters = fcluster(Z_words, num_clusters, criterion="maxclust")
-
-    colors = ['green', 'purple', 'red', 'cyan', 'orange', 'blue']
-    cluster_colors = {i+1: colors[i % len(colors)] for i in range(num_clusters)}
-    
-    explained_variance = np.round(100 * np.square(G).sum(axis=0) / np.square(G).sum(), 2)
-    if len(explained_variance) < 2:
-        explained_variance = np.append(explained_variance, 0.0)
-    
-    plt.figure(figsize=(22, 18))
-    plt.axhline(y=0, color='k', linestyle='-', alpha=0.3)
-    plt.axvline(x=0, color='k', linestyle='-', alpha=0.3)
-    plt.xlabel(f'Facteur 1 - {explained_variance[0]}%', fontsize=14)
-    plt.ylabel(f'Facteur 2 - {explained_variance[1]}%', fontsize=14)
-    plt.title("Analyse Factorielle des Correspondances", fontsize=18)
-    
-    min_weight = np.percentile(word_weights, 50)
-    max_words_to_show = max
-    significant_words_idx = np.where(word_weights > min_weight)[0]
-    if len(significant_words_idx) > max_words_to_show:
-        significant_words_idx = np.argsort(-word_weights)[:max_words_to_show]
-
-    for idx in significant_words_idx:
-        x, y = G[idx, 0], G[idx, 1]
-        cluster = word_clusters[idx]
-        color = cluster_colors[cluster]
-        weight_normalized = (word_weights[idx] - min_weight) / (word_weights.max() - min_weight)
-        min_size, max_size = 8, 50
-        text_size = min_size + (max_size - min_size) * weight_normalized
-        plt.text(x, y, words[idx], fontsize=text_size, color=color,
-                 ha='center', va='center', alpha=min(0.8 + 0.2 * weight_normalized, 1.0))
-
-    plt.grid(True, linestyle='--', alpha=0.3)
-    legend_elements = [Line2D([0], [0], marker='o', color='w',
-                              markerfacecolor=cluster_colors[i+1],
-                              markersize=10, label=f'Groupe {i+1}') 
-                       for i in range(num_clusters)]
-    plt.legend(handles=legend_elements, loc='upper right')
-
-    x_range = G[:, 0].max() - G[:, 0].min()
-    y_range = G[:, 1].max() - G[:, 1].min()
-    plt.xlim(G[:, 0].min() - 0.1*x_range, G[:, 0].max() + 0.1*x_range)
-    plt.ylim(G[:, 1].min() - 0.1*y_range, G[:, 1].max() + 0.1*y_range)
-
-    plt.tight_layout()
-    plt.show()
-
-
-from adjustText import adjust_text
-import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
-from scipy.cluster.hierarchy import linkage, fcluster
-import contextlib, io
-
-def process_svd_v4(corpus, max_mots, q=0.75, expo=2):
-    # 1. AFC (on masque la sortie console)
-    with contextlib.redirect_stdout(io.StringIO()):
-        data_matrix, vectorizer = create_matrix(corpus)
-        F, G, word_weights, contrib_words = calc_afc(data_matrix)
-        words = vectorizer.get_feature_names_out()
-
-    # 2. Vérifier qu’on a au moins 2 composantes
-    if G.shape[1] < 2:
-        print("⚠️ Pas assez de composantes pour une projection 2D.")
-        return
-
-    # 3. Clustering hiérarchique
-    Z = linkage(G[:, :2], method="ward")
-    num_clusters = 4
-    clusters = fcluster(Z, num_clusters, criterion="maxclust")
-
-    # 4. Couleurs et variance expliquée
-    palette = ['green', 'purple', 'red', 'cyan', 'orange', 'blue']
-    cluster_colors = {i+1: palette[i % len(palette)] for i in range(num_clusters)}
-    var_exp = np.round(100 * np.square(G).sum(axis=0) / np.square(G).sum(), 2)
-    if len(var_exp) < 2:
-        var_exp = np.append(var_exp, 0.0)
-
-    # 5. Seuil et sélection des mots
-    seuil = np.percentile(word_weights, 100 * q)
-    max_w = word_weights.max()
-    idxs = np.where(word_weights > seuil)[0]
-    if len(idxs) > max_mots:
-        idxs = np.argsort(-word_weights)[:max_mots]
-
-    # 6. Tracé initial
-    fig, ax = plt.subplots(figsize=(22, 18))
-    ax.axhline(0, color='k', alpha=0.3)
-    ax.axvline(0, color='k', alpha=0.3)
-    ax.set_xlabel(f"Facteur 1 – {var_exp[0]} %", fontsize=14)
-    ax.set_ylabel(f"Facteur 2 – {var_exp[1]} %", fontsize=14)
-    ax.set_title("Analyse factorielle des correspondances", fontsize=18)
-
-    # 7. Placement des mots et collecte des Text objects
-    min_size, max_size = 8, 50
-    textes = []
-    for i in idxs:
-        x, y = G[i, 0], G[i, 1]
-        w0    = (word_weights[i] - seuil) / (max_w - seuil)
-        w_adj = w0**expo
-        taille = min_size + (max_size - min_size) * w_adj
-
-        txt = ax.text(
-            x, y, words[i],
-            fontsize=taille,
-            color=cluster_colors[clusters[i]],
-            ha='center', va='center',
-            alpha=min(0.8 + 0.2 * w_adj, 1.0)
-        )
-        textes.append(txt)
-
-    # 8. Ajustement très léger pour préserver la position d'origine
-    adjust_text(
-        textes,
-        only_move={'texts': 'xy'},
-        expand_text=(1.01, 1.01),
-        expand_points=(1.01, 1.01),
-        force_text=(0.05, 0.05),
-        force_points=(0.05, 0.05),
-        lim=50,
-        precision=0.5,
-        arrowprops=None
-    )
-
-    # 9. Grille et légende
-    ax.grid(True, linestyle='--', alpha=0.3)
-    legend_handles = [
-        Line2D([0], [0], marker='o', color='w',
-               markerfacecolor=cluster_colors[i+1], markersize=10,
-               label=f'Groupe {i+1}')
-        for i in range(num_clusters)
-    ]
-    ax.legend(handles=legend_handles, loc='upper right')
-
-    # 10. Recalage des limites pour englober les mots déplacés
-    ax.relim()
-    ax.autoscale_view()
-    ax.margins(0.1, 0.1)
-
-    plt.tight_layout()
-    plt.show()
-
-import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
-from scipy.cluster.hierarchy import linkage, fcluster
-import contextlib, io
-
-def process_svd_v5(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
+def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
     # 1. AFC (on masque la sortie console)
     with contextlib.redirect_stdout(io.StringIO()):
         data_matrix, vectorizer = create_matrix(corpus)
@@ -569,9 +302,7 @@ def process_svd_v5(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02)
     base_colors = plt.cm.tab10.colors
 
     # 6. Tracé initial
-    fig, ax = plt.subplots(figsize=(16,16))
-    ax.axhline(0, color='k', alpha=0.3)
-    ax.axvline(0, color='k', alpha=0.3)
+    fig, ax = plt.subplots(figsize=(10,8), dpi=120)
 
     # 7. Placement initial des textes
     min_size, max_size = 8, 50
@@ -624,11 +355,21 @@ def process_svd_v5(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02)
                label=f"Groupe {k+1}")
         for k in range(4)
     ]
-    ax.legend(handles=handles, loc='upper right')
 
-    ax.relim()
-    ax.autoscale_view()
-    ax.margins(2, 2)
+    xs = [t.get_position()[0] for t in texts]
+    ys = [t.get_position()[1] for t in texts]
+    x0, x1 = min(xs), max(xs)
+    y0, y1 = min(ys), max(ys)
+    # marge en % de l'étendue
+    pad_frac = .35
+    dx = (x1 - x0) * pad_frac
+    dy = (y1 - y0) * pad_frac
+
+    ax.set_xlim(x0 - dx, x1 + dx)
+    ax.set_ylim(y0 - dy, y1 + dy)
+    ax.set_aspect('equal', adjustable='datalim')
+
+    ax.margins(2,2)
 
     plt.tight_layout()
     plt.show()
