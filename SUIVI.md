@@ -43,7 +43,7 @@
     - Compréhension du papier Alceste, recherche concernant l'AFC.
 
 - **Aristide**
-    - relecture de la méthode Alceste et meilleure Compréhension
+    - relecture de la méthode Alceste et meilleure compréhension
     - implémentation des méthodes de normalisation
 
 ### Semaine 3 :
