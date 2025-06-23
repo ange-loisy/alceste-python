@@ -10,7 +10,8 @@ from matplotlib.lines import Line2D
 from scipy.cluster.hierarchy import linkage, fcluster
 from adjustText import adjust_text
 from sklearn.feature_extraction.text import CountVectorizer
-import whisper
+import embedding_word2vec as em
+#import whisper
 
 
 def get_spacy_model(language):
@@ -303,10 +304,18 @@ def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
     base_colors = plt.cm.tab10.colors
 
     # 6. Tracé initial
-    fig, ax = plt.subplots(figsize=(10,8), dpi=120)
+    fig, ax = plt.subplots(figsize=(12,8), dpi=120)
 
     # 7. Placement initial des textes
-    min_size, max_size = 8, 50
+    alpha = 0.5
+    min0, max0 = 8, 50
+    min_limit = 4
+    max_limit = 30
+    A_min = (min0 - min_limit) * (max_mots ** alpha)
+    A_max = (max0 - max_limit) * (max_mots ** alpha)
+
+    min_size = min_limit + A_min * (max_mots ** -alpha)
+    max_size = max_limit + A_max * (max_mots ** -alpha)
     texts = []
     for i in idxs:
         x, y = G[i, 0], G[i, 1]
@@ -362,7 +371,7 @@ def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
     x0, x1 = min(xs), max(xs)
     y0, y1 = min(ys), max(ys)
     # marge en % de l'étendue
-    pad_frac = .35
+    pad_frac = 60/max_mots
     dx = (x1 - x0) * pad_frac
     dy = (y1 - y0) * pad_frac
 
@@ -376,6 +385,7 @@ def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
     plt.show()
 
 def treatment_mp3(mp3_path):
+    """
     fichier_audio = mp3_path
     modele = whisper.load_model("small")
     resultat = modele.transcribe(fichier_audio, language="fr")
@@ -383,3 +393,4 @@ def treatment_mp3(mp3_path):
     f.write(resultat["text"])
     f.close
     return resultat["text"]
+    """
