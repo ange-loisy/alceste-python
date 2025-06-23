@@ -108,7 +108,7 @@ def create_interface():
     tk.Label(main_frame, text="Choose a processing function:", font=header_font, bg=bg_color, fg=text_color).pack(pady=(0, 10), anchor="w")
     selected_function = tk.StringVar(value="process_svd")
     dropdown_function = ttk.Combobox(main_frame, textvariable=selected_function, state="readonly", width=40)
-    dropdown_function['values'] = ("process_svd", "process_svd_v2", "process_svd_v3", "process_svd_v4", "process_svd_v5")
+    dropdown_function['values'] = ("process_svd")
     dropdown_function.pack(pady=(0, 15), fill=tk.X, ipady=2)
 
     # --- Sélection de la langue ---
