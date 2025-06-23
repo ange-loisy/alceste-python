@@ -34,8 +34,7 @@ def distincts(text) :
 
 # Changer le string par "...cut10.bin" pour le bin de 2GB
 model = KeyedVectors.load_word2vec_format("frWac_no_postag_phrase_500_cbow_cut100.bin", binary=True, unicode_errors="ignore")
-# Paramètre de restriction aléatoire, compris entre 1 et 500 plus on est grand plus on est précis mais plus le temps de calcul est long
-coords_size = 100
+
 # Choisi le nombre de mots affichés au final
 n_print = 50
 
