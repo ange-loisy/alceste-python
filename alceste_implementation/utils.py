@@ -11,15 +11,34 @@ from scipy.cluster.hierarchy import linkage, fcluster
 from adjustText import adjust_text
 from sklearn.feature_extraction.text import CountVectorizer
 
-nlp = spacy.load("fr_core_news_sm")
-nlp.max_length = 20000000
 
-def preprocess_text(text):
+def get_spacy_model(language):
+    """
+    Retourne un objet nlp spaCy selon la langue choisie.
+    """
+    if language=="French":
+        model_name = "fr_core_news_sm"
+    else:
+        model_name = "en_core_web_lg"
+    nlp = spacy.load(model_name)
+    nlp.max_length = 20000000
+    print(f"Using spaCy model: {model_name}")
+    return nlp
+
+def preprocess_text(text, nlp):
+    """
+    Lemmatisation, suppression des stop-words et ne garder que les tokens alphabétiques.
+    """
     doc = nlp(text.lower())
     tokens = [token.lemma_ for token in doc if not token.is_stop and token.is_alpha]
     return " ".join(tokens)
 
+
 def get_words_from_json(file_path):
+    """
+    Si le fichier est un JSON avec, au premier niveau, une liste d'objets contenant chacun une clé 'words',
+    on reconstitue un document par entrée JSON via la liste de mots.
+    """
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
             json_data = json.load(f)
@@ -38,7 +57,12 @@ def get_words_from_json(file_path):
         print("Unexpected JSON structure. Expected a list at root.")
         return []
 
+
 def extract_chat_messages(file_path):
+    """
+    Extraction spécifique pour les logs Weechat : on ignore les lignes trop courtes, celles
+    contenant " -- " (systèmes) et les URL, puis on regroupe les messages utilisateur.
+    """
     messages = []
 
     try:
@@ -57,10 +81,15 @@ def extract_chat_messages(file_path):
 
     return ' '.join(messages)
 
+
 def extract_text_from_file(file_path):
+    """
+    1. Si .json → appel à get_words_from_json → retourne liste de documents
+    2. Si .weechatlog → appel à extract_chat_messages → retourne une liste à un seul élément
+    3. Si .txt → lit tout le texte brut et le retourne comme unique document
+    """
     if file_path.endswith(".json"):
-        documents = get_words_from_json(file_path)
-        return documents 
+        return get_words_from_json(file_path)
     elif file_path.endswith(".weechatlog"):
         return [extract_chat_messages(file_path)]
     elif file_path.endswith(".txt"):
@@ -71,24 +100,114 @@ def extract_text_from_file(file_path):
             print(f"Error reading text file {file_path}: {e}")
     return []
 
+
+def split_txt_on_markers(file_path, marker="****"):
+    """
+    Lit un fichier .txt unique et le sépare en plusieurs blocs dès qu'une ligne
+    commence par le marqueur "****". On réintègre la ligne de métadonnées "**** ..." dans chaque bloc.
+    Retourne une liste de documents bruts.
+    """
+    docs = []
+    current_doc = None
+
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            for line in f:
+                if line.strip().startswith(marker):
+                    # Dès qu'on trouve "****", on démarre un nouveau document
+                    if current_doc is not None:
+                        docs.append(current_doc.strip())
+                    current_doc = line
+                else:
+                    if current_doc is not None:
+                        current_doc += line
+        # Ne pas oublier d'ajouter le dernier document
+        if current_doc is not None:
+            docs.append(current_doc.strip())
+        print(f"Split {len(docs)} documents from {file_path}")
+    except Exception as e:
+        print(f"Error splitting TXT file {file_path}: {e}")
+
+    return docs
+
+
 def extract_corpus_from_folder(folder, valid_extensions=(".txt", ".weechatlog", ".json")):
+    """
+    Parcourt tous les fichiers du dossier (extension .txt, .weechatlog ou .json).
+    - Pour chaque .txt : on découpe sur les marqueurs "****" pour générer plusieurs documents.
+    - Pour les autres extensions : on utilise extract_text_from_file.
+    Retourne deux listes en parallèle :
+      - corpus = [texte_doc1, texte_doc2, ...]
+      - filenames = ["nomfichier#0", "nomfichier#1", ...]
+    """
     corpus = []
     filenames = []
 
     for filename in sorted(os.listdir(folder)):
-        if filename.endswith(valid_extensions):
-            file_path = os.path.join(folder, filename)
-            docs = extract_text_from_file(file_path)  # now always a list
-            for i, doc in enumerate(docs):
-                if doc.strip():
-                    corpus.append(doc)
-                    filenames.append(f"{filename}#{i}")
+        if not filename.endswith(valid_extensions):
+            continue
+        file_path = os.path.join(folder, filename)
+
+        
+        docs = extract_text_from_file(file_path)
+
+        for i, doc in enumerate(docs):
+            if doc.strip():
+                corpus.append(doc)
+                filenames.append(f"{filename}#{i}")
     return corpus, filenames
 
-def clean_corpus(folder):
-    raw_corpus, filenames = extract_corpus_from_folder(folder)
-    cleaned_corpus = [preprocess_text(text) for text in raw_corpus]
+
+def extract_corpus(path, valid_extensions=(".txt", ".weechatlog", ".json")):
+    """
+    Si 'path' est un fichier :
+      - Si extension .txt → on split sur les marqueurs "****" pour générer plusieurs documents
+      - Sinon (.json/.weechatlog) → appel à extract_text_from_file pour obtenir une liste (souvent à 1 élément)
+    Si 'path' est un dossier :
+      → appel à extract_corpus_from_folder
+    En cas de chemin invalide : retourne [], [].
+    """
+    if os.path.isfile(path):
+        if path.endswith(".txt"):
+            docs = split_txt_on_markers(path)
+            filenames = [f"{os.path.basename(path)}#{i}" for i in range(len(docs))]
+            return docs, filenames
+        else:
+            docs = extract_text_from_file(path)
+            filenames = [os.path.basename(path) + f"#{i}" for i in range(len(docs))]
+            return docs, filenames
+    elif os.path.isdir(path):
+        return extract_corpus_from_folder(path, valid_extensions=valid_extensions)
+    else:
+        print(f"Path '{path}' does not exist.")
+        return [], []
+
+
+def clean_corpus(path, language="English"):
+    """
+    Appelle extract_corpus(path) puis applique preprocess_text sur chaque document brut.
+    Retourne :
+      - cleaned_corpus = [texte_nettoyé_doc1, texte_nettoyé_doc2, ...]
+      - filenames       = [ "nom#0", "nom#1", ... ]
+    """
+    raw_corpus, filenames = extract_corpus(path)  # <-- Correction ici !
+    nlp = get_spacy_model(language)
+    cleaned_corpus = [preprocess_text(text, nlp) for text in raw_corpus]
     return cleaned_corpus, filenames
+
+
+# Exemple d'utilisation :
+
+# 1) Pour un dossier :
+#    cleaned, names = clean_corpus("mon_dossier_de_textes")
+
+# 2) Pour un fichier .txt unique contenant plusieurs documents séparés par "****" :
+#    cleaned, names = clean_corpus("mon_fichier_separe_par_markers.txt")
+
+# Chaque élément de `cleaned` correspondra à un document distinct,
+# découpé automatiquement là où la ligne commençait par "****".
+
+
 
 def create_matrix(corpus):
     vectorizer = CountVectorizer(binary=False)
@@ -96,26 +215,62 @@ def create_matrix(corpus):
     return pd.DataFrame(X.toarray(), columns=vectorizer.get_feature_names_out()), vectorizer
 
 def calc_afc(data):
-    row_sums = data.sum(axis=1)
-    col_sums = data.sum(axis=0)
-    n = data.values.sum()
-    
-    P = data / n
-    r = row_sums / n
-    c = col_sums / n
-    
-    E = np.outer(r, c)
-    S = (P - E) / np.sqrt(E)
-    
+    """
+    data : DataFrame pandas (documents × termes) avec des entiers >= 0
+    Retourne : 
+       F, G, col_sums, contrib_col
+    """
+
+    # 1) Sommes de lignes et de colonnes
+    row_sums = data.sum(axis=1)   # Series (taille = nombre de documents)
+    col_sums = data.sum(axis=0)   # Series (taille = nombre de termes)
+    n = data.values.sum()         # scalaire
+
+    # 2) Supprimer toute colonne dont la somme est nulle
+    #    (col_sums > 0) renvoie un Series de booléens qu'on utilise pour filtrer
+    non_zero_cols = col_sums[col_sums > 0].index
+    data = data.loc[:, non_zero_cols]
+    col_sums = col_sums.loc[non_zero_cols]  # on réactualise après filtre
+
+    # (Optionnel mais conseillé) : vérifier qu'il reste bien des colonnes
+    if col_sums.empty:
+        print("⚠️ Après suppression des colonnes nulles, plus aucune colonne à analyser.")
+        return None, None, None, None
+
+    # 3) Recalculer P, r, c
+    P = data / n               # DataFrame de fréquences (documents × termes)
+    r = row_sums / n           # Series (documents)
+    c = col_sums / n           # Series (termes non nuls)
+
+    # 4) Matrice des effectifs attendus
+    E = np.outer(r, c)         # numpy.ndarray (n_docs × n_terms_non_nuls)
+
+    # 5) Pour éviter sqrt(0), on ajoute un epsilon infime
+    epsilon = 1e-8
+    E_safe = E + epsilon
+
+    # 6) Calcul des écarts normalisés
+    #    S est un numpy.ndarray obtenu en retirant E de P puis en normalisant
+    S = (P.values - E_safe) / np.sqrt(E_safe)
+
+    # 7) Vérifier l’absence de NaN / inf (diagnostic rapide)
+    if np.isnan(S).any() or np.isinf(S).any():
+        print("⚠️ La matrice S contient encore des NaN ou inf. Impossible de calculer la SVD.")
+        return None, None, None, None
+
+    # 8) Décomposition SVD dense (plus robuste qu'ARPACK sur petits/tailles moyennes)
     U, D, Vt = np.linalg.svd(S, full_matrices=False)
-    
-    F = U * D
-    G = Vt.T * D
-    
+
+    # 9) Calcul des coordonnées factorielles
+    F = U * D            # F : coordonnées des documents
+    G = Vt.T * D         # G : coordonnées des termes
+
+    # 10) Calcul des contributions
     contrib_row = (F**2) / np.sum(F**2, axis=0)
     contrib_col = (G**2) / np.sum(G**2, axis=0)
-    
+
     return F, G, col_sums, contrib_col
+
 
 def process_svd(corpus,max):
     # Suppress verbose output during SVD computation
@@ -414,7 +569,7 @@ def process_svd_v5(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02)
     base_colors = plt.cm.tab10.colors
 
     # 6. Tracé initial
-    fig, ax = plt.subplots(figsize=(20,16))
+    fig, ax = plt.subplots(figsize=(16,16))
     ax.axhline(0, color='k', alpha=0.3)
     ax.axvline(0, color='k', alpha=0.3)
 
