@@ -1,0 +1,9 @@
+- affichage methode candide
+- voir parametres affichages 
+- volume des données
+- adapter aux types de données
+- documentation
+- integration librairie python
+- clean le code
+- UI
+- mp3
