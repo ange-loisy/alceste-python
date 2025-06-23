@@ -38,15 +38,6 @@ model = KeyedVectors.load_word2vec_format("frWac_no_postag_phrase_500_cbow_cut10
 # Choisi le nombre de mots affichés au final
 n_print = 50
 
-
-def randn (n) :
-    res = [i for i in range (500)]
-    np.random.shuffle(res)
-    return res[0:n]
-
-def init_rand ():
-    return randn(coords_size)
-
 def distance_n (tab,x,y) :
     res = 0
     x = model.get_vector(x)
@@ -62,7 +53,7 @@ def distance_v (v1,v2) :
     return m.sqrt(res)
 
 def dimension_reduction(X) :
-    tsne = TSNE(n_components=2, random_state=42, perplexity=5, init="pca")
+    tsne = TSNE(n_components=2, random_state=42, perplexity=20, init="pca")
     X_tsne = tsne.fit_transform(X)
     tsne.kl_divergence_
     return X_tsne
