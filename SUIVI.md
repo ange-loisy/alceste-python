@@ -197,6 +197,9 @@
 - **Ange** 
     - ajoout d'un paramètre de langues pour traiter les fichiers dans l'interface, debug de la prise en compte d'un seul fichier texte.
 
+- **Aristide**
+    - réalisation de l'affiche 
+
 ### Semaine 14 :
 - **Candide**
     - debuggage de la méthode Cemantix
