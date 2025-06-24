@@ -160,15 +160,43 @@ def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
     x0, x1 = min(xs), max(xs)
     y0, y1 = min(ys), max(ys)
 
-    pad_frac = 60/max_mots
+    pad_frac = 40/max_mots
     dx = (x1 - x0) * pad_frac
     dy = (y1 - y0) * pad_frac
 
     ax.set_xlim(x0 - dx, x1 + dx)
     ax.set_ylim(y0 - dy, y1 + dy)
-    ax.set_aspect('equal', adjustable='datalim')
+    #ax.set_aspect('equal', adjustable='datalim')
 
     ax.margins(2,2)
 
     plt.tight_layout()
     plt.show()
+
+'''
+corpus1 = utils.load_corpus_from_path("../corpus_de_textes/corpus_IA/corpusJSON")
+process_svd(corpus1,
+            150,
+            q=0.5,
+            expo=1.4,
+            n_iter=500,
+            shift_frac=0.02)
+
+corpus2 = utils.load_corpus_from_path("../corpus_de_textes/testjson")
+process_svd(corpus2,
+            150,
+            q=0.5,
+            expo=1.4,
+            n_iter=500,
+            shift_frac=0.02)
+'''
+
+corpus = utils.load_corpus_from_path("../corpus_de_textes/testjson", "English")
+#corpus = utils.load_corpus_from_path("../corpus_de_textes/speech.txt", "French")
+
+process_svd(corpus,
+            100,
+            q=0.5,
+            expo=1.4,
+            n_iter=500,
+            shift_frac=0.02)

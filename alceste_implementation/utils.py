@@ -41,7 +41,7 @@ def get_words_from_json(file_path):
         if 'words' in entry and isinstance(entry['words'], list):
             return " ".join(entry['words'])
 
-        for key in ["text", "content", "body", "description"]:
+        for key in ["text", "content", "body", "description", "reader_review"]:
             if key in entry and isinstance(entry[key], str):
                 words = re.findall(r'\b[\w_]+\b', entry[key])
                 return " ".join(words)
@@ -231,3 +231,11 @@ def create_matrix(corpus):
     vectorizer = CountVectorizer(binary=False)
     X = vectorizer.fit_transform(corpus)
     return pd.DataFrame(X.toarray(), columns=vectorizer.get_feature_names_out()), vectorizer
+
+
+#raw_corpus = get_words_from_json("../corpus_de_textes/testjson2/french_books_reviews.json")
+#raw_corpus = get_words_from_json("../corpus_de_textes/corpus_IA/corpusJSON/corpusIA.json")
+
+nlp = get_spacy_model("French")
+raw_corpus, _ = extract_corpus("../corpus_de_textes/speech.txt")
+print([preprocess_text(text, nlp) for text in raw_corpus])
