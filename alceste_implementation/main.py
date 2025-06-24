@@ -41,7 +41,7 @@ def parse_arguments():
                         help="Maximum number of words to process")
     return parser.parse_args()
 
-def run_selected_function(function_name, corpus, max_words, custom_path=None):
+def run_selected_function(function_name, corpus, max_words, custom_path=None,language="English"):
     if function_name == "process_svd":
         utils.process_svd(corpus,
                              max_words,
@@ -52,7 +52,7 @@ def run_selected_function(function_name, corpus, max_words, custom_path=None):
     elif function_name == "cemantix_method":
         import embedding_word2vec as em
         if custom_path is not None:
-            em.cemantix_method(custom_path)
+            em.cemantix_method(custom_path,max_words,language)
         else:
             print("Aucun chemin de fichier texte fourni pour cemantix_method.")
     else:
@@ -237,7 +237,7 @@ def create_interface():
                     return
                 # Appel de la fonction sélectionnée
                 if selected_function.get() == "cemantix_method":
-                    run_selected_function(selected_function.get(), corpus, max_words, custom_path=corpus_path)
+                    run_selected_function(selected_function.get(), corpus, max_words, custom_path=corpus_path,language=language)
                 else:
                     run_selected_function(selected_function.get(), corpus, max_words)
         except Exception as e:

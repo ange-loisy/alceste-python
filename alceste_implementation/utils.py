@@ -11,21 +11,11 @@ from scipy.cluster.hierarchy import linkage, fcluster
 from adjustText import adjust_text
 from sklearn.feature_extraction.text import CountVectorizer
 import embedding_word2vec as em
+from embedding_word2vec import get_spacy_model
 #import whisper
 
 
-def get_spacy_model(language):
-    """
-    Retourne un objet nlp spaCy selon la langue choisie.
-    """
-    if language=="French":
-        model_name = "fr_core_news_sm"
-    else:
-        model_name = "en_core_web_lg"
-    nlp = spacy.load(model_name)
-    nlp.max_length = 20000000
-    print(f"Using spaCy model: {model_name}")
-    return nlp
+
 
 def preprocess_text(text, nlp):
     """

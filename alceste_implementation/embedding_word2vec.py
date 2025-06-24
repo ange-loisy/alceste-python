@@ -7,6 +7,20 @@ import matplotlib.pyplot as plt
 import random
 import os
 
+def get_spacy_model(language):
+    """
+    Retourne un objet nlp spaCy selon la langue choisie.
+    """
+    if language=="French":
+        model_name = "fr_core_news_sm"
+    else:
+        model_name = "en_core_web_lg"
+    nlp = spacy.load(model_name)
+    nlp.max_length = 20000000
+    print(f"Using spaCy model: {model_name}")
+    return nlp
+
+
 # Il est possible d'installer le .bin de 2Gb le plus performant depuis ce lien https://embeddings.net/embeddings/frWac_no_postag_phrase_500_cbow_cut10.bin
 # Il y a un modèle de base disponible sur le git
 print("Module chargé. Prêt à traiter le texte et charger les modèles à la demande.")
@@ -145,7 +159,7 @@ def cha_main(text, nlp, model):
     vectors_array = dimension_reduction(vectors_array)
     return strings_array, vectors_array, sizes_array
 
-def cemantix_method(path):
+def cemantix_method(path, max_words,language):
     """
     Charge le texte depuis le chemin donné (fichier texte), applique la méthode cemantix,
     puis effectue le clustering et l'affichage 2D comme dans process_svd.
@@ -153,11 +167,19 @@ def cemantix_method(path):
     print("Chargement du modèle de vecteurs de mots...")
     model = KeyedVectors.load_word2vec_format("frWac_no_postag_phrase_500_cbow_cut100.bin", binary=True, unicode_errors="ignore")
     print("Chargement du modèle spaCy...")
-    nlp = spacy.load("fr_dep_news_trf")
-    nlp.max_length = 20000000
-    with open(path, "r", encoding="utf-8") as file:
-        text = file.read()
-    print("Traitement du texte...")
+    nlp=get_spacy_model(language)
+    if os.path.isdir(path):
+        text = ""
+        for filename in os.listdir(path):
+            file_path = os.path.join(path, filename)
+            if os.path.isfile(file_path) and filename.lower().endswith(('.txt',)):
+                with open(file_path, "r", encoding="utf-8") as file:
+                    text += file.read() + "\n"
+        print(f"Traitement du dossier, {len(os.listdir(path))} fichiers lus...")
+    else:
+        with open(path, "r", encoding="utf-8") as file:
+            text = file.read()
+        print("Traitement du texte...")
     strings, vectors, sizes = cha_main(text, nlp, model)
     print("Strings:", strings)
     print("Vectors:", vectors)
@@ -169,7 +191,7 @@ def cemantix_method(path):
     from adjustText import adjust_text
     import numpy as np
     base_colors = plt.cm.tab10.colors
-    n_words = len(strings)
+    n_words = max_words
     # Clustering Ward sur les coordonnées 2D
     Z = linkage(vectors[:, :2], method="ward")
     n_clusters = 4
@@ -185,7 +207,7 @@ def cemantix_method(path):
     max_size = max_limit + A_max * (n_words ** -alpha)
     # Normalisation des tailles
     sizes = np.array(sizes)
-    sizes_norm = (sizes - sizes.min()) / (sizes.max() - sizes.min() + 10)
+    sizes_norm = (sizes - sizes.min()) / (sizes.max() - sizes.min()  )
     sizes_plot = min_size + (max_size - min_size) * sizes_norm
     print("Taille des mots (normalisée) :", sizes_plot)
     fig, ax = plt.subplots(figsize=(12,8), dpi=120)
@@ -243,6 +265,8 @@ def cemantix_method(path):
     ax.set_title("Projection 2D des mots (cemantix_method, clustering)")
     plt.show()
     return strings, vectors, sizes
+
+
 
 if __name__ == "__main__":
     # Pour test manuel :
