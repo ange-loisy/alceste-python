@@ -7,9 +7,9 @@ import matplotlib.pyplot as plt
 import random
 import os
 
-
 # Il est possible d'installer le .bin de 2Gb le plus performant depuis ce lien https://embeddings.net/embeddings/frWac_no_postag_phrase_500_cbow_cut10.bin
 # Il y a un modèle de base disponible sur le git
+
 print("Module chargé. Prêt à traiter le texte et charger les modèles à la demande.")
 
 def distincts(text, nlp):
@@ -23,29 +23,11 @@ def distincts(text, nlp):
             res[word] = 1
     return res
 
+
 # Changer le string par "...cut10.bin" pour le bin de 2GB
 #model = KeyedVectors.load_word2vec_format("frWac_no_postag_phrase_500_cbow_cut100.bin", binary=True, unicode_errors="ignore")
 
-# Choisi le nombre de mots affichés au final
-n_print = 50
-
-
-def randn(n):
-    res = [i for i in range(500)]
-    np.random.shuffle(res)
-    return res[0:n]
-
-
-def distance_n(tab, x, y, model):
-    res = 0
-    x = model.get_vector(x)
-    y = model.get_vector(y)
-    for i in tab:
-        res += (x[i] - y[i]) ** 2
-    return m.sqrt(res)
-
-
-def distance_v(v1, v2):
+def distance_500(v1, v2):
     res = 0
     for i in range(500):
         res += (v1[i] - v2[i]) ** 2
@@ -63,7 +45,7 @@ def closest_elem_from_one_in_list(list, x, model):
     res = ""
     minx = 100000000
     for i in list:
-        tmp = distance_v(x, model.get_vector(i))
+        tmp = distance_500(x, model.get_vector(i))
         if tmp < minx:
             minx = tmp
             res = i
@@ -110,7 +92,7 @@ def merge_closest_elems(classes, n, model):
     for s2 in classes.keys() :
         if s2 != s1 :
             if classes[s2]["rang"] < n/16 :
-                tmp = distance_v(classes[s1]["centre"],classes[s2]["centre"])
+                tmp = distance_500(classes[s1]["centre"],classes[s2]["centre"])
                 if tmp < minx :
                     res1 = s1
                     res2 = s2
@@ -118,13 +100,35 @@ def merge_closest_elems(classes, n, model):
     union(classes,res1,res2)
 
 
-def cha_main(text, nlp, model):
+def max_array(vectors_array) :
+    res1 = vectors_array[0,0]
+    res2 = vectors_array[0,1]
+    for i in vectors_array :
+        if vectors_array[i,0] > res1 :
+            res1 = vectors_array[i,0]
+        if vectors_array[i,1] > res2 :
+            res2 = vectors_array[i,1]
+    return res1,res2
+
+def normalize_data(vectors_array) :
+    maxx,maxy = max_array(vectors_array)
+    for i in vectors_array :
+        vectors_array[i,0] = vectors_array[i,0]/maxx 
+        vectors_array[i,1] = vectors_array[i,1]/maxy
+
+
+def cha_main(text, nlp, model,max_words):
+    """
+    Applique l'algorithme de classification hiérarchique ascendante, en séparant et comptant les mots distincts, les vectorisants avec la base de donnée de JP Fauconnier 
+    utilisé pour Cemantix, et en les rapprochant à partir de cette distance.
+    Renvoie les classes restantes, avec les mots réduits en dimension 2 grâce à l'algorithme T-SNE, et le nombre des dits mots à l'intérieur des classes.
+    """
     dataset = distincts(text, nlp)
     classes = init_dict(dataset, model)
     print("initialisation terminée")
     n_classes_initiales = dataset.__len__()
     n_classes = n_classes_initiales
-    while n_classes > n_print:
+    while n_classes > max_words :
         merge_closest_elems(classes, n_classes_initiales, model)
         n_classes -= 1
     print("phase de fusion terminée")
@@ -141,6 +145,7 @@ def cha_main(text, nlp, model):
     sizes_array = np.array(sizes)
     vectors_array = np.array(vectors)
     vectors_array = dimension_reduction(vectors_array)
+    normalize_data(vectors_array)
     return strings_array, vectors_array, sizes_array
 
 
@@ -165,7 +170,7 @@ def cemantix_method(path, max_words,language):
         with open(path, "r", encoding="utf-8") as file:
             text = file.read()
         print("Traitement du texte...")
-    strings, vectors, sizes = cha_main(text, nlp, model)
+    strings, vectors, sizes = cha_main(text, nlp, model,max_words)
     print("Strings:", strings)
     print("Vectors:", vectors)
     print("Sizes:", sizes)
