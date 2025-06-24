@@ -56,8 +56,8 @@ def distance_v(v1, v2):
         res += (v1[i] - v2[i]) ** 2
     return m.sqrt(res)
 
-def dimension_reduction(X):
-    tsne = TSNE(n_components=2, random_state=42, perplexity=30, init="pca")
+def dimension_reduction(X) :
+    tsne = TSNE(n_components=2, random_state=42, perplexity=20, init="pca")
     X_tsne = tsne.fit_transform(X)
     tsne.kl_divergence_
     return X_tsne
