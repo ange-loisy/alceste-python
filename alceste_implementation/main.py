@@ -61,20 +61,19 @@ def run_selected_function(function_name, corpus, max_words, custom_path=None,lan
 def create_interface():
     root = tk.Tk()
     root.title("SVD Processing Interface")
-    root.geometry("550x550")  # Ajusté pour un peu plus de hauteur
-    root.configure(bg="#F0F0F0")  # Fond gris clair
+    root.geometry("550x550")
+    root.configure(bg="#F0F0F0") 
 
-    # --- Couleurs, polices, styles ---
     bg_color = "#F0F0F0"
     text_color = "#333333"
     entry_bg_color = "#FFFFFF"
     entry_fg_color = "#000000"
-    button_bg_color = "#0078D4"      # Accent bleu
+    button_bg_color = "#0078D4"     
     button_fg_color = "#FFFFFF"
-    button_active_bg_color = "#005A9E"  # Bleu plus foncé
+    button_active_bg_color = "#005A9E"
     border_color = "#CCCCCC"
 
-    font_family = "Segoe UI"  # Si indisponible : Arial
+    font_family = "Segoe UI"
     try:
         root.option_add("*Font", (font_family, 10))
     except tk.TclError:
@@ -88,7 +87,7 @@ def create_interface():
 
     # --- Style ttk pour Combobox ---
     style = ttk.Style(root)
-    style.theme_use('clam')  # Permet plus de personnalisation
+    style.theme_use('clam') 
     style.configure("TCombobox",
                     fieldbackground=entry_bg_color,
                     foreground=entry_fg_color,
