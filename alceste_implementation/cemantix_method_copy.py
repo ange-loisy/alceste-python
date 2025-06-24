@@ -269,5 +269,5 @@ def cemantix_method(path, max_words, language, q=0.4, expo=1.5, n_iter=50, shift
 
 if __name__ == "__main__":
     # Pour test manuel :
-    test_path = "../corpus_de_textes/corpus_IA/corpusJSON"
-    cemantix_method(test_path, max_words=100, language="French", q=.2, expo=1.1, n_iter=500, shift_frac=0.002)
+    test_path = "../corpus_de_textes/speech.txt"
+    cemantix_method(test_path, max_words=100, language="French", q=.5, expo=2, n_iter=500, shift_frac=0.002)

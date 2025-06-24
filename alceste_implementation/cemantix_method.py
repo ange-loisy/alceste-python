@@ -222,8 +222,8 @@ def cemantix_method(path, max_words,language):
     ax.scatter(vectors[:,0], vectors[:,1], alpha=0.1, color="#222")
     # Répulsion manuelle légère (comme process_svd)
     renderer = fig.canvas.get_renderer()
-    n_iter = 50
-    shift_frac = 0.02
+    n_iter = 500
+    shift_frac = 0.002
     for _ in range(n_iter):
         bboxes = [txt.get_window_extent(renderer) for txt in texts]
         moved = False

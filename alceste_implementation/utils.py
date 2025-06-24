@@ -3,6 +3,7 @@ import json
 import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer
 import spacy
+import re
 
 def get_spacy_model(language):
     """
@@ -28,9 +29,25 @@ def preprocess_text(text, nlp):
 
 def get_words_from_json(file_path):
     """
-    Si le fichier est un JSON avec, au premier niveau, une liste d'objets contenant chacun une clé 'words',
-    on reconstitue un document par entrée JSON via la liste de mots.
+    Lit un fichier JSON contenant une liste d'objets.
+    - Si 'words' est présent, on les utilise directement.
+    - Sinon, si 'text', 'content', etc. sont présents, on extrait les mots depuis le champ texte.
     """
+
+    def extract_text_from_entry(entry):
+        if not isinstance(entry, dict):
+            return None
+
+        if 'words' in entry and isinstance(entry['words'], list):
+            return " ".join(entry['words'])
+
+        for key in ["text", "content", "body", "description"]:
+            if key in entry and isinstance(entry[key], str):
+                words = re.findall(r'\b[\w_]+\b', entry[key])
+                return " ".join(words)
+
+        return None
+
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
             json_data = json.load(f)
@@ -41,9 +58,9 @@ def get_words_from_json(file_path):
     if isinstance(json_data, list):
         documents = []
         for entry in json_data:
-            if isinstance(entry, dict) and 'words' in entry:
-                words = entry.get("words", [])
-                documents.append(" ".join(words))
+            doc = extract_text_from_entry(entry)
+            if doc is not None:
+                documents.append(doc)
         return documents
     else:
         print("Unexpected JSON structure. Expected a list at root.")
@@ -214,4 +231,3 @@ def create_matrix(corpus):
     vectorizer = CountVectorizer(binary=False)
     X = vectorizer.fit_transform(corpus)
     return pd.DataFrame(X.toarray(), columns=vectorizer.get_feature_names_out()), vectorizer
-
