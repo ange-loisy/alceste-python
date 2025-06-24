@@ -1,7 +1,6 @@
 from gensim.models import KeyedVectors
 import math as m
 import numpy as np
-import unionfind as uf
 import spacy
 from sklearn.manifold import TSNE
 import matplotlib.pyplot as plt
@@ -31,19 +30,17 @@ def distincts(text, nlp):
             res[word] = 1
     return res
 
-# Paramètre de restriction aléatoire, compris entre 1 et 500 plus on est grand plus on est précis mais plus le temps de calcul est long
-coords_size = 100
+# Changer le string par "...cut10.bin" pour le bin de 2GB
+#model = KeyedVectors.load_word2vec_format("frWac_no_postag_phrase_500_cbow_cut100.bin", binary=True, unicode_errors="ignore")
+
 # Choisi le nombre de mots affichés au final
-n_print = 40
+n_print = 50
 
 
 def randn(n):
     res = [i for i in range(500)]
     np.random.shuffle(res)
     return res[0:n]
-
-def init_rand():
-    return randn(coords_size)
 
 def distance_n(tab, x, y, model):
     res = 0
@@ -75,44 +72,62 @@ def closest_elem_from_one_in_list(list, x, model):
             res = i
     return res
 
-def closest_elems_in_dict(uf_dict, model):
-    res1 = ""
-    res2 = ""
-    minx = 1000000000
-    s1 = random.choice(list(uf_dict.keys()))
-    while uf_dict[s1]["parent"] != s1:
-        s1 = random.choice(list(uf_dict.keys()))
-    for (s2, (p2, r2, c2, l2)) in uf_dict.items():
-        if s2 != s1:
-            if uf_dict[s1][p2] == s1:
-                if uf_dict[s2][p2] == s2:
-                    tmp = distance_v(uf_dict[s1][c2], uf_dict[s2][c2])
-                    if tmp < minx:
-                        res1 = s1
-                        res2 = s2
-                        minx = tmp
-    return res1, res2
+#
+
+#Implémentation des dictionnaires
+
+def create_elem (uf,key,noc,vec) :
+    uf[key] = {"rang":noc, "centre":vec, "elems":[key]}
+
+def union(uf,key1,key2) :
+    if key1 != key2 :
+        rang1 = uf[key1]["rang"]
+        rang2 = uf[key2]["rang"]
+        if rang2 > rang1 :
+            uf[key2]["rang"] = rang1 + rang2
+            uf[key2]["centre"] = uf[key2]["centre"] * rang2 / (rang1 + rang2) + uf[key1]["centre"] * rang1 / (rang1 + rang2)
+            uf[key2]["elems"] = uf[key2]["elems"] + uf[key1]["elems"]
+            del uf[key1]
+        else :
+            uf[key1]["rang"] = rang1 + rang2
+            uf[key1]["centre"] = uf[key2]["centre"] * rang2 / (rang1 + rang2) + uf[key1]["centre"] * rang1 / (rang1 + rang2)
+            uf[key1]["elems"] = uf[key2]["elems"] + uf[key1]["elems"]
+            del uf[key2]
 
 def init_dict(dataset, model):
     res_dict = {}
-    for s, noc in dataset.items():
-        try:
-            uf.create_elem(res_dict, s, noc, model.get_vector(s))
-        except:
+    for s,noc in dataset.items() :
+        try :
+            create_elem(res_dict,s,noc,model.get_vector(s))
+        except :
             ()
     return res_dict
+
+def merge_closest_elems(classes, n, model):
+    res1 = ""
+    res2 = ""
+    minx = 1000000000
+    s1 = random.choice(list(classes.keys()))
+    while classes[s1]["rang"] > n/16:
+        s1 = random.choice(list(classes.keys()))
+    for s2 in classes.keys() :
+        if s2 != s1 :
+            if classes[s2]["rang"] < n/16 :
+                tmp = distance_v(classes[s1]["centre"],classes[s2]["centre"])
+                if tmp < minx :
+                    res1 = s1
+                    res2 = s2
+                    minx = tmp
+    union(classes,res1,res2)
 
 def cha_main(text, nlp, model):
     dataset = distincts(text, nlp)
     classes = init_dict(dataset, model)
     print("initialisation terminée")
-    n_classes = len(dataset)
+    n_classes_initiales = dataset.__len__()
+    n_classes = n_classes_initiales
     while n_classes > n_print:
-        merge1, merge2 = closest_elems_in_dict(classes, model)
-        print(merge1)
-        print(merge2)
-        print("----")
-        uf.union(classes, merge1, merge2)
+        merge_closest_elems(classes, n_classes_initiales, model)
         n_classes -= 1
     print("phase de fusion terminée")
     strings = []
@@ -170,8 +185,9 @@ def cemantix_method(path):
     max_size = max_limit + A_max * (n_words ** -alpha)
     # Normalisation des tailles
     sizes = np.array(sizes)
-    sizes_norm = (sizes - sizes.min()) / (sizes.max() - sizes.min() + 1e-8)
+    sizes_norm = (sizes - sizes.min()) / (sizes.max() - sizes.min() + 10)
     sizes_plot = min_size + (max_size - min_size) * sizes_norm
+    print("Taille des mots (normalisée) :", sizes_plot)
     fig, ax = plt.subplots(figsize=(12,8), dpi=120)
     texts = []
     for i, (word, (x, y), sz) in enumerate(zip(strings, vectors, sizes_plot)):

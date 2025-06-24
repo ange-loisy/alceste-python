@@ -43,7 +43,7 @@
     - Compréhension du papier Alceste, recherche concernant l'AFC.
 
 - **Aristide**
-    - relecture de la méthode Alceste et meilleure Compréhension
+    - relecture de la méthode Alceste et meilleure compréhension
     - implémentation des méthodes de normalisation
 
 ### Semaine 3 :
@@ -197,11 +197,18 @@
 - **Ange** 
     - ajoout d'un paramètre de langues pour traiter les fichiers dans l'interface, debug de la prise en compte d'un seul fichier texte.
 
+- **Aristide**
+    - réalisation de l'affiche 
+
 ### Semaine 14 :
 - **Candide**
     - debuggage de la méthode Cemantix
     - intégration de la méthode au code principal, adaptation du format des données renvoyées
     - téléchargements de fichier audio pour la création d'un corpus audio
+
+- **Aristide 
+    - visio avec l'encadrante et le reste du groupe
+    - préparation de la présentation finale pour jeudi 
 
 
 
