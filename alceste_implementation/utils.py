@@ -192,7 +192,7 @@ def clean_corpus(path, language="English"):
       - cleaned_corpus = [texte_nettoyé_doc1, texte_nettoyé_doc2, ...]
       - filenames       = [ "nom#0", "nom#1", ... ]
     """
-    raw_corpus, filenames = extract_corpus(path)  # <-- Correction ici !
+    raw_corpus, filenames = extract_corpus(path)
     nlp = get_spacy_model(language)
     cleaned_corpus = [preprocess_text(text, nlp) for text in raw_corpus]
     return cleaned_corpus, filenames
@@ -218,17 +218,17 @@ def create_matrix(corpus):
 
 def calc_afc(data):
     """
-    data : DataFrame pandas (documents × termes) avec des entiers >= 0
+    data : DataFrame pandas (documents x termes) avec des entiers >= 0
     Retourne : 
        F, G, col_sums, contrib_col
     """
 
-    # 1) Sommes de lignes et de colonnes
+    # Sommes de lignes et de colonnes
     row_sums = data.sum(axis=1)   # Series (taille = nombre de documents)
     col_sums = data.sum(axis=0)   # Series (taille = nombre de termes)
     n = data.values.sum()         # scalaire
 
-    # 2) Supprimer toute colonne dont la somme est nulle
+    # Supprimer toute colonne dont la somme est nulle
     #    (col_sums > 0) renvoie un Series de booléens qu'on utilise pour filtrer
     non_zero_cols = col_sums[col_sums > 0].index
     data = data.loc[:, non_zero_cols]
@@ -239,35 +239,35 @@ def calc_afc(data):
         print("⚠️ Après suppression des colonnes nulles, plus aucune colonne à analyser.")
         return None, None, None, None
 
-    # 3) Recalculer P, r, c
+    # Recalculer P, r, c
     P = data / n               # DataFrame de fréquences (documents × termes)
     r = row_sums / n           # Series (documents)
     c = col_sums / n           # Series (termes non nuls)
 
-    # 4) Matrice des effectifs attendus
+    # Matrice des effectifs attendus
     E = np.outer(r, c)         # numpy.ndarray (n_docs × n_terms_non_nuls)
 
-    # 5) Pour éviter sqrt(0), on ajoute un epsilon infime
+    # Pour éviter sqrt(0), on ajoute un epsilon infime
     epsilon = 1e-8
     E_safe = E + epsilon
 
-    # 6) Calcul des écarts normalisés
+    # Calcul des écarts normalisés
     #    S est un numpy.ndarray obtenu en retirant E de P puis en normalisant
     S = (P.values - E_safe) / np.sqrt(E_safe)
 
-    # 7) Vérifier l’absence de NaN / inf (diagnostic rapide)
+    # Vérifier l’absence de NaN / inf (diagnostic rapide)
     if np.isnan(S).any() or np.isinf(S).any():
         print("⚠️ La matrice S contient encore des NaN ou inf. Impossible de calculer la SVD.")
         return None, None, None, None
 
-    # 8) Décomposition SVD dense (plus robuste qu'ARPACK sur petits/tailles moyennes)
+    # Décomposition SVD
     U, D, Vt = np.linalg.svd(S, full_matrices=False)
 
-    # 9) Calcul des coordonnées factorielles
+    # Calcul des coordonnées factorielles
     F = U * D            # F : coordonnées des documents
     G = Vt.T * D         # G : coordonnées des termes
 
-    # 10) Calcul des contributions
+    # Calcul des contributions
     contrib_row = (F**2) / np.sum(F**2, axis=0)
     contrib_col = (G**2) / np.sum(G**2, axis=0)
 
@@ -275,7 +275,7 @@ def calc_afc(data):
 
 
 def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
-    # 1. AFC (on masque la sortie console)
+    # AFC (on masque la sortie console)
     with contextlib.redirect_stdout(io.StringIO()):
         data_matrix, vectorizer = create_matrix(corpus)
         F, G, word_weights_ser, _ = calc_afc(data_matrix)
@@ -284,29 +284,29 @@ def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
     # Convertir la Series en array pour indexer par position
     word_weights = word_weights_ser.values
 
-    # 2. Vérif qu’on a au moins 2 dimensions
+    # Vérif qu’on a au moins 2 dimensions
     if G.shape[1] < 2:
         print("⚠️ Pas assez de composantes pour tracer.")
         return
 
-    # 3. Clustering
+    # Clustering
     Z = linkage(G[:, :2], method="ward")
     clusters = fcluster(Z, 4, criterion="maxclust")
 
-    # 4. Seuil et sélection
+    # Seuil et sélection
     seuil = np.percentile(word_weights, 100 * q)
     max_w = word_weights.max()
     idxs = np.where(word_weights > seuil)[0]
     if len(idxs) > max_mots:
         idxs = np.argsort(-word_weights)[:max_mots]
 
-    # 5. Préparation du colormap discret
+    # Préparation du colormap discret
     base_colors = plt.cm.tab10.colors
 
-    # 6. Tracé initial
+    # Tracé initial
     fig, ax = plt.subplots(figsize=(12,8), dpi=120)
 
-    # 7. Placement initial des textes
+    # Placement initial des textes
     alpha = 0.5
     min0, max0 = 8, 50
     min_limit = 4
@@ -323,7 +323,6 @@ def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
         w_adj = w0**expo
         sz = min_size + (max_size - min_size) * w_adj
 
-        # choisir une couleur dans tab10
         col = base_colors[ clusters[i] % len(base_colors) ]
 
         txt = ax.text(
@@ -334,7 +333,7 @@ def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
         )
         texts.append(txt)
 
-    # 8. Répulsion manuelle très légère
+    # Répulsion manuelle très légère
     renderer = fig.canvas.get_renderer()
     for _ in range(n_iter):
         bboxes = [txt.get_window_extent(renderer) for txt in texts]
@@ -357,7 +356,7 @@ def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
         if not moved:
             break
 
-    # 9. Finitions : grille, légende, marges
+    # Finitions : grille, légende, marges
     ax.grid(True, linestyle='--', alpha=0.3)
     handles = [
         Line2D([0],[0], marker='o', color='w',
@@ -370,7 +369,7 @@ def process_svd(corpus, max_mots, q=0.75, expo=2, n_iter=50, shift_frac=0.02):
     ys = [t.get_position()[1] for t in texts]
     x0, x1 = min(xs), max(xs)
     y0, y1 = min(ys), max(ys)
-    # marge en % de l'étendue
+
     pad_frac = 60/max_mots
     dx = (x1 - x0) * pad_frac
     dy = (y1 - y0) * pad_frac
