@@ -101,20 +101,20 @@ def merge_closest_elems(classes, n, model):
 
 
 def max_array(vectors_array) :
-    res1 = vectors_array[0,0]
-    res2 = vectors_array[0,1]
+    res1 = vectors_array[0][0]
+    res2 = vectors_array[0][1]
     for i in vectors_array :
-        if vectors_array[i,0] > res1 :
-            res1 = vectors_array[i,0]
-        if vectors_array[i,1] > res2 :
-            res2 = vectors_array[i,1]
+        if vectors_array[i][0] > res1 :
+            res1 = vectors_array[i][0]
+        if vectors_array[i][1] > res2 :
+            res2 = vectors_array[i][1]
     return res1,res2
 
 def normalize_data(vectors_array) :
     maxx,maxy = max_array(vectors_array)
     for i in vectors_array :
-        vectors_array[i,0] = vectors_array[i,0]/maxx 
-        vectors_array[i,1] = vectors_array[i,1]/maxy
+        vectors_array[i][0] = vectors_array[i][0]/maxx 
+        vectors_array[i][1] = vectors_array[i][1]/maxy
 
 
 def cha_main(text, nlp, model,max_words):
