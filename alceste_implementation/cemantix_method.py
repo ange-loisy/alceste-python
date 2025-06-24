@@ -3,6 +3,8 @@ import math as m
 import numpy as np
 import utils
 from sklearn.manifold import TSNE
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
 import matplotlib.pyplot as plt
 import random
 import os
@@ -11,6 +13,14 @@ import os
 # Il y a un modèle de base disponible sur le git
 
 print("Module chargé. Prêt à traiter le texte et charger les modèles à la demande.")
+
+def optimize(tab):
+    n = tab.__len__()
+    tab = dict(sorted(tab))
+    i = 0
+    for word in tab.keys() :
+        if i < n/4 :
+            del tab[word]
 
 def distincts(text, nlp):
     preprocessed_text = utils.preprocess_text(text, nlp)
@@ -21,6 +31,7 @@ def distincts(text, nlp):
             res[word] = res[word] + 1
         else:
             res[word] = 1
+    optimize(res)
     return res
 
 
@@ -35,7 +46,7 @@ def distance_500(v1, v2):
 
 
 def dimension_reduction(X) :
-    tsne = TSNE(n_components=2, random_state=42, perplexity=20, init="pca")
+    tsne = TSNE(n_components=2, random_state=42, perplexity=20, init="pca", learning_rate=200, metric="cosine", n_iter=2000)
     X_tsne = tsne.fit_transform(X)
     tsne.kl_divergence_
     return X_tsne
@@ -144,7 +155,9 @@ def cha_main(text, nlp, model,max_words):
     strings_array = np.array(strings)
     sizes_array = np.array(sizes)
     vectors_array = np.array(vectors)
-    vectors_array = dimension_reduction(vectors_array)
+    v_scaled = StandardScaler().fit_transform(vectors_array)
+    v_pcaed = PCA(n_components=50).fit_transform(v_scaled)
+    vectors_array = dimension_reduction(v_pcaed)
     normalize_data(vectors_array)
     return strings_array, vectors_array, sizes_array
 
