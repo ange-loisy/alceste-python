@@ -16,11 +16,13 @@ print("Module chargé. Prêt à traiter le texte et charger les modèles à la d
 
 def optimize(tab):
     n = tab.__len__()
-    tab = dict(sorted(tab))
-    i = 0
-    for word in tab.keys() :
-        if i < 3 * n/4 :
-            del tab[word]
+    print(n)
+    l = sorted(tab.items(), key=lambda item: item[1])
+    l = l[int(9 * n/10):]
+    tab = dict(l)
+    print(tab.__len__())
+    return tab
+
 
 def distincts(text, nlp):
     preprocessed_text = utils.preprocess_text(text, nlp)
@@ -31,7 +33,7 @@ def distincts(text, nlp):
             res[word] = res[word] + 1
         else:
             res[word] = 1
-    optimize(res)
+    res = optimize(res)
     return res
 
 
@@ -141,6 +143,7 @@ def cha_main(text, nlp, model,max_words):
     n_classes = n_classes_initiales
     while n_classes > max_words :
         merge_closest_elems(classes, n_classes_initiales, model)
+        print("Nombre de classes restantes : " + str(n_classes))
         n_classes -= 1
     print("phase de fusion terminée")
     strings = []
