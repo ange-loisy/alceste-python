@@ -19,7 +19,7 @@ def optimize(tab):
     tab = dict(sorted(tab))
     i = 0
     for word in tab.keys() :
-        if i < n/4 :
+        if i < 3 * n/4 :
             del tab[word]
 
 def distincts(text, nlp):
