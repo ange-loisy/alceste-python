@@ -3,37 +3,14 @@ import sys
 import argparse
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
+import singular_value_decomposition as svd
+import cemantix_method as cm
+import treatment_mp3 as tm
 import utils
-import contextlib
-import io
 
-def load_corpus_from_path(path, language="English"):
-    """
-    Charge le corpus depuis un chemin qui peut être soit un dossier,
-    soit un fichier texte (.txt par exemple). 
-    - Si c'est un dossier : on appelle utils.clean_corpus(path), 
-      qui itère sur tous les .txt/.json/.weechatlog du dossier.
-    - Si c'est un fichier : on appelle utils.clean_corpus(path) 
-      (qui gère désormais un unique fichier .txt contenant des documents séparés par "****" ou un JSON).
-    """
-    print("language choisie :", language)
-    if os.path.isdir(path):
-        print(f"Loading corpus from folder: {path}")
-        corpus, _ = utils.clean_corpus(path, language=language)
-        return corpus
-    elif os.path.isfile(path):
-        print(f"Loading corpus from file: {path}")
-        corpus, _ = utils.clean_corpus(path, language=language)
-        return corpus
-    else:
-        print("The selected path is neither a directory nor a file.")
-        return None
 
 def parse_arguments():
-    parser = argparse.ArgumentParser(description="SVD Processing Interface")
+    parser = argparse.ArgumentParser(description="Alceste Processing Interface")
     parser.add_argument("--path", help="Path to a folder or file to load corpus")
     parser.add_argument("--function", choices=["process_svd"],
                         help="SVD processing function to run")
@@ -41,26 +18,27 @@ def parse_arguments():
                         help="Maximum number of words to process")
     return parser.parse_args()
 
+
 def run_selected_function(function_name, corpus, max_words, custom_path=None,language="English"):
-    if function_name == "process_svd":
-        utils.process_svd(corpus,
+    if function_name == "SVD processing":
+        svd.process_svd(corpus,
                              max_words,
                              q=0.5,
                              expo=1.4,
                              n_iter=500,
                              shift_frac=0.002)
-    elif function_name == "cemantix_method":
-        import embedding_word2vec as em
+    elif function_name == "Cemantix inspired method":
         if custom_path is not None:
-            em.cemantix_method(custom_path,max_words,language)
+            cm.cemantix_method(custom_path,max_words,language)
         else:
-            print("Aucun chemin de fichier texte fourni pour cemantix_method.")
+            print("No valid path provided for Cemantix method.")
     else:
         return
 
+
 def create_interface():
     root = tk.Tk()
-    root.title("SVD Processing Interface")
+    root.title("Alceste Processing Interface")
     root.geometry("550x550")
     root.configure(bg="#F0F0F0") 
 
@@ -85,7 +63,6 @@ def create_interface():
     button_font = (font_family, 10, "bold")
     entry_font = (font_family, 10)
 
-    # --- Style ttk pour Combobox ---
     style = ttk.Style(root)
     style.theme_use('clam') 
     style.configure("TCombobox",
@@ -105,25 +82,21 @@ def create_interface():
     style.configure('TCombobox.downarrow', background=button_bg_color, relief='flat')
     style.map('TCombobox.downarrow', background=[('active', button_active_bg_color)])
 
-    # --- Cadre principal ---
     main_frame = tk.Frame(root, bg=bg_color, padx=20, pady=20)
     main_frame.pack(expand=True, fill=tk.BOTH)
 
-    # --- Sélection de la fonction ---
     tk.Label(main_frame, text="Choose a processing function:", font=header_font, bg=bg_color, fg=text_color).pack(pady=(0, 10), anchor="w")
-    selected_function = tk.StringVar(value="process_svd")
+    selected_function = tk.StringVar(value="SVD processing")
     dropdown_function = ttk.Combobox(main_frame, textvariable=selected_function, state="readonly", width=40)
-    dropdown_function['values'] = ("process_svd", "cemantix_method")
+    dropdown_function['values'] = ("SVD processing", "Cemantix inspired method")
     dropdown_function.pack(pady=(0, 15), fill=tk.X, ipady=2)
 
-    # --- Sélection de la langue ---
     tk.Label(main_frame, text="Language:", font=header_font, bg=bg_color, fg=text_color).pack(pady=(0, 10), anchor="w")
     language_var = tk.StringVar(value="English")
     language_dropdown = ttk.Combobox(main_frame, textvariable=language_var, state="readonly", width=40)
     language_dropdown['values'] = ("English", "French")
     language_dropdown.pack(pady=(0, 15), fill=tk.X, ipady=2)
 
-    # --- Sélection du chemin (fichier ou dossier) ---
     tk.Label(main_frame, text="Select a file or folder (custom corpus):", font=header_font, bg=bg_color, fg=text_color).pack(pady=(10, 10), anchor="w")
     
     path_frame = tk.Frame(main_frame, bg=bg_color)
@@ -160,7 +133,6 @@ def create_interface():
                                      padx=10, pady=5)
     browse_folder_button.pack(side=tk.LEFT, padx=(5,0))
 
-    # --- Nombre max de mots ---
     tk.Label(main_frame, text="Maximum number of words:", font=header_font, bg=bg_color, fg=text_color).pack(pady=(15, 10), anchor="w")
     max_words_var = tk.StringVar(value="100")
     entry_max_words = tk.Entry(main_frame, textvariable=max_words_var, width=10, font=entry_font,
@@ -168,7 +140,6 @@ def create_interface():
                                insertbackground=text_color, justify=tk.CENTER)
     entry_max_words.pack(pady=(0, 20), ipady=5)
 
-    # --- Séparateur pour section MP3 ---
     separator = tk.Frame(main_frame, height=2, bg=border_color)
     separator.pack(fill=tk.X, pady=(10, 20))
     
@@ -197,13 +168,11 @@ def create_interface():
                                   padx=10, pady=5)
     browse_mp3_button.pack(side=tk.LEFT)
 
-    # --- Bouton "Run Analysis" ---
     def on_run():
         mp3_path = mp3_path_var.get().strip()
         corpus_path = custom_path_var.get().strip()
         language = language_var.get()
         
-        # Vérifications de base
         if mp3_path and corpus_path:
             messagebox.showerror("Error", "Please select either an MP3 file OR a file/folder for the corpus, not both.")
             return
@@ -217,11 +186,10 @@ def create_interface():
 
         try:
             if mp3_path:
-                # Traitement MP3
                 if not os.path.exists(mp3_path):
                     messagebox.showerror("Error", "The selected MP3 file does not exist.")
                     return
-                utils.treatment_mp3(mp3_path)
+                tm.treatment_mp3(mp3_path)
             else:
                 try:
                     max_words = int(max_words_var.get())
@@ -230,12 +198,11 @@ def create_interface():
                 except ValueError as e:
                     messagebox.showerror("Error", f"Invalid max words value: {str(e)}")
                     return
-                corpus = load_corpus_from_path(corpus_path, language=language)
+                corpus = utils.load_corpus_from_path(corpus_path, language=language)
                 if corpus is None or len(corpus) == 0:
                     messagebox.showerror("Error", "Failed to load corpus from the selected file/folder.")
                     return
-                # Appel de la fonction sélectionnée
-                if selected_function.get() == "cemantix_method":
+                if selected_function.get() == "Cemantix inspired method":
                     run_selected_function(selected_function.get(), corpus, max_words, custom_path=corpus_path,language=language)
                 else:
                     run_selected_function(selected_function.get(), corpus, max_words)
@@ -250,7 +217,6 @@ def create_interface():
                            padx=20, pady=8)
     run_button.pack(pady=(10, 0), fill=tk.X)
 
-    # Centrer la fenêtre à l'écran
     root.update_idletasks()
     window_width = root.winfo_width()
     window_height = root.winfo_height()
@@ -262,37 +228,25 @@ def create_interface():
 
     root.mainloop()
 
-if __name__ == "__main__":
-    # Si invocation en ligne de commande, on peut récupérer argv (optionnel)
-    args = parse_arguments()
-    if args.path and args.function:
-        # Exemple d'utilisation en CLI : 
-        # python script.py --path /chemin/vers/corpus --function process_svd --max-words 100
-        corpus = load_corpus_from_path(args.path)
-        if corpus is not None:
-            run_selected_function(args.function, corpus, args.max_words)
-    else:
-        # Sinon, on lance l'interface graphique
-        create_interface()
-
 
 def main():
     args = parse_arguments()
     if args.path or args.function:
         if args.path:
-            corpus = load_corpus_from_path(args.path)
+            corpus = utils.load_corpus_from_path(args.path)
             if not corpus:
                 print("Failed to load corpus from the provided folder.")
                 sys.exit(1)
         else:
             print("No folder path provided. Exiting command-line mode.")
             sys.exit(1)
-        function_to_run = args.function if args.function else "process_svd"
+        function_to_run = args.function if args.function else "SVD processing"  
         max_words = args.max_words
         print(f"Running {function_to_run} on the provided corpus with max_words={max_words}...")
         run_selected_function(function_to_run, corpus, max_words)
     else:
         create_interface()
+
 
 if __name__ == "__main__":
     main()

@@ -1,40 +1,19 @@
 from gensim.models import KeyedVectors
 import math as m
 import numpy as np
-import spacy
+import utils
 from sklearn.manifold import TSNE
 import matplotlib.pyplot as plt
 import random
 import os
 
-def get_spacy_model(language):
-    """
-    Retourne un objet nlp spaCy selon la langue choisie.
-    """
-    if language=="French":
-        model_name = "fr_core_news_sm"
-    else:
-        model_name = "en_core_web_lg"
-    nlp = spacy.load(model_name)
-    nlp.max_length = 20000000
-    print(f"Using spaCy model: {model_name}")
-    return nlp
-
 
 # Il est possible d'installer le .bin de 2Gb le plus performant depuis ce lien https://embeddings.net/embeddings/frWac_no_postag_phrase_500_cbow_cut10.bin
 # Il y a un modèle de base disponible sur le git
 print("Module chargé. Prêt à traiter le texte et charger les modèles à la demande.")
-#
-
-def preprocess_text(text, nlp):
-    doc = nlp(text.lower())
-    tokens = [token.lemma_ for token in doc if not token.is_stop and token.is_alpha]
-    return " ".join(tokens)
-
-#
 
 def distincts(text, nlp):
-    preprocessed_text = preprocess_text(text, nlp)
+    preprocessed_text = utils.preprocess_text(text, nlp)
     ts = preprocessed_text.split(" ")
     res = {}
     for word in ts:
@@ -56,6 +35,7 @@ def randn(n):
     np.random.shuffle(res)
     return res[0:n]
 
+
 def distance_n(tab, x, y, model):
     res = 0
     x = model.get_vector(x)
@@ -64,17 +44,20 @@ def distance_n(tab, x, y, model):
         res += (x[i] - y[i]) ** 2
     return m.sqrt(res)
 
+
 def distance_v(v1, v2):
     res = 0
     for i in range(500):
         res += (v1[i] - v2[i]) ** 2
     return m.sqrt(res)
 
+
 def dimension_reduction(X) :
     tsne = TSNE(n_components=2, random_state=42, perplexity=20, init="pca")
     X_tsne = tsne.fit_transform(X)
     tsne.kl_divergence_
     return X_tsne
+
 
 def closest_elem_from_one_in_list(list, x, model):
     res = ""
@@ -86,12 +69,10 @@ def closest_elem_from_one_in_list(list, x, model):
             res = i
     return res
 
-#
-
-#Implémentation des dictionnaires
 
 def create_elem (uf,key,noc,vec) :
     uf[key] = {"rang":noc, "centre":vec, "elems":[key]}
+
 
 def union(uf,key1,key2) :
     if key1 != key2 :
@@ -108,6 +89,7 @@ def union(uf,key1,key2) :
             uf[key1]["elems"] = uf[key2]["elems"] + uf[key1]["elems"]
             del uf[key2]
 
+
 def init_dict(dataset, model):
     res_dict = {}
     for s,noc in dataset.items() :
@@ -116,6 +98,7 @@ def init_dict(dataset, model):
         except :
             ()
     return res_dict
+
 
 def merge_closest_elems(classes, n, model):
     res1 = ""
@@ -133,6 +116,7 @@ def merge_closest_elems(classes, n, model):
                     res2 = s2
                     minx = tmp
     union(classes,res1,res2)
+
 
 def cha_main(text, nlp, model):
     dataset = distincts(text, nlp)
@@ -159,6 +143,7 @@ def cha_main(text, nlp, model):
     vectors_array = dimension_reduction(vectors_array)
     return strings_array, vectors_array, sizes_array
 
+
 def cemantix_method(path, max_words,language):
     """
     Charge le texte depuis le chemin donné (fichier texte), applique la méthode cemantix,
@@ -167,7 +152,7 @@ def cemantix_method(path, max_words,language):
     print("Chargement du modèle de vecteurs de mots...")
     model = KeyedVectors.load_word2vec_format("frWac_no_postag_phrase_500_cbow_cut100.bin", binary=True, unicode_errors="ignore")
     print("Chargement du modèle spaCy...")
-    nlp=get_spacy_model(language)
+    nlp=utils.get_spacy_model(language)
     if os.path.isdir(path):
         text = ""
         for filename in os.listdir(path):
