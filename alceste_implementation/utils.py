@@ -10,7 +10,7 @@ def get_spacy_model(language):
     Retourne un objet nlp spaCy selon la langue choisie.
     """
     if language=="French":
-        model_name = "fr_core_news_sm"
+        model_name = "fr_dep_news_trf"
     else:
         model_name = "en_core_web_lg"
     nlp = spacy.load(model_name)
@@ -139,7 +139,7 @@ def split_txt_on_markers(file_path, marker="****"):
 
     return docs
 
-def load_corpus_from_path(path, language="English"):
+def load_corpus_from_path(path, language="English", ignore_words=None):
     """
     Charge le corpus depuis un chemin qui peut être soit un dossier,
     soit un fichier texte (.txt par exemple). 
@@ -151,11 +151,11 @@ def load_corpus_from_path(path, language="English"):
     print("Language:", language)
     if os.path.isdir(path):
         print(f"Loading corpus from folder: {path}")
-        corpus, _ = clean_corpus(path, language)
+        corpus, _ = clean_corpus(path, language, ignore_words=ignore_words)
         return corpus
     elif os.path.isfile(path):
         print(f"Loading corpus from file: {path}")
-        corpus, _ = clean_corpus(path, language)
+        corpus, _ = clean_corpus(path, language, ignore_words=ignore_words)
         return corpus
     else:
         print("The selected path is neither a directory nor a file.")
@@ -201,6 +201,7 @@ def extract_corpus(path, valid_extensions=(".txt", ".weechatlog", ".json")):
     if os.path.isfile(path):
         if path.endswith(".txt"):
             docs = split_txt_on_markers(path)
+            docs = split_txt_on_empty_line(path) if len(docs) == 0 else docs
             filenames = [f"{os.path.basename(path)}#{i}" for i in range(len(docs))]
             return docs, filenames
         else:
@@ -214,18 +215,32 @@ def extract_corpus(path, valid_extensions=(".txt", ".weechatlog", ".json")):
         return [], []
 
 
-def clean_corpus(path, language="English"):
+def clean_corpus(path, language="English", ignore_words=None):
     """
     Appelle extract_corpus(path) puis applique preprocess_text sur chaque document brut.
+    Ignore les mots présents dans `ignore_words` après le prétraitement.
+    
     Retourne :
       - cleaned_corpus = [texte_nettoyé_doc1, texte_nettoyé_doc2, ...]
       - filenames       = [ "nom#0", "nom#1", ... ]
     """
     raw_corpus, filenames = extract_corpus(path)
     nlp = get_spacy_model(language)
-    cleaned_corpus = [preprocess_text(text, nlp) for text in raw_corpus]
-    return cleaned_corpus, filenames
+    ignore_words = set(word.lower() for word in (ignore_words or []))
 
+    cleaned_corpus = []
+    for text in raw_corpus:
+        preprocessed = preprocess_text(text, nlp)
+        if ignore_words:
+            # Suppression des mots à ignorer
+            filtered = " ".join(
+                word for word in preprocessed.split() if word.lower() not in ignore_words
+            )
+            cleaned_corpus.append(filtered)
+        else:
+            cleaned_corpus.append(preprocessed)
+
+    return cleaned_corpus, filenames
 
 def create_matrix(corpus):
     vectorizer = CountVectorizer(binary=False)
@@ -236,6 +251,45 @@ def create_matrix(corpus):
 #raw_corpus = get_words_from_json("../corpus_de_textes/testjson2/french_books_reviews.json")
 #raw_corpus = get_words_from_json("../corpus_de_textes/corpus_IA/corpusJSON/corpusIA.json")
 
-nlp = get_spacy_model("French")
-raw_corpus, _ = extract_corpus("../corpus_de_textes/speech.txt")
-print([preprocess_text(text, nlp) for text in raw_corpus])
+# nlp = get_spacy_model("French")
+# raw_corpus, _ = extract_corpus("../corpus_de_textes/speech.txt")
+# print([preprocess_text(text, nlp) for text in raw_corpus])
+
+def split_txt_on_empty_line(file_path, max_docs=1500):
+    """
+    Lit un fichier .txt et le divise en blocs dès qu'une ligne vide est rencontrée.
+    Ajoute un compteur à chaque document. Stoppe après `max_docs` documents.
+    Retourne une liste de documents bruts.
+    """
+    docs = []
+    current_doc = []
+    doc_count = 0
+
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            for line in f:
+                if line.strip() == "":
+                    if current_doc:
+                        doc_count += 1
+                        print(f"Document {doc_count} created.")
+                        docs.append(f"[DOC {doc_count}]\n" + "\n".join(current_doc).strip())
+                        current_doc = []
+                        if doc_count >= max_docs:
+                            print(f"Stopped at {max_docs} documents.")
+                            break
+                else:
+                    current_doc.append(line.rstrip())
+            # Ajouter le dernier bloc si on n’a pas atteint la limite
+            if current_doc and doc_count < max_docs:
+                doc_count += 1
+                docs.append(f"[DOC {doc_count}]\n" + "\n".join(current_doc).strip())
+
+        print(f"Split {len(docs)} documents from {file_path}")
+    except Exception as e:
+        print(f"Error splitting TXT file {file_path}: {e}")
+
+    return docs
+
+
+#print(split_txt_on_empty_line("../../../../Downloads/cnews/remasterise/1000articles.txt"))
+#print(split_txt_on_markers("../corpus_de_textes/speech.txt"))

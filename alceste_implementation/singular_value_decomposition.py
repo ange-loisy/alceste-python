@@ -191,12 +191,20 @@ process_svd(corpus2,
             shift_frac=0.02)
 '''
 
-corpus = utils.load_corpus_from_path("../corpus_de_textes/testjson", "English")
-#corpus = utils.load_corpus_from_path("../corpus_de_textes/speech.txt", "French")
+# corpus = utils.load_corpus_from_path("../corpus_de_textes/testjson", "English")
+# corpus = utils.load_corpus_from_path("../corpus_de_textes/speech.txt", "French")
 
-process_svd(corpus,
-            100,
-            q=0.5,
-            expo=1.4,
-            n_iter=500,
-            shift_frac=0.02)
+# process_svd(corpus,
+#             100,
+#             q=0.5,
+#             expo=1.4,
+#             n_iter=500,
+#             shift_frac=0.02)
+
+corpus = utils.load_corpus_from_path("../../../../Downloads/cnews/remasterise/1000articles.txt", language="French", ignore_words=["être", "doc", "ne", "qu"])
+
+print(process_svd(corpus, 200,
+                             q=0.6,
+                             expo=1.8,
+                             n_iter=500,
+                             shift_frac=0.02))
