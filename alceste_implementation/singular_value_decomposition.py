@@ -201,10 +201,11 @@ process_svd(corpus2,
 #             n_iter=500,
 #             shift_frac=0.02)
 
-corpus = utils.load_corpus_from_path("../../../../Downloads/cnews/remasterise/1000articles.txt", language="French", ignore_words=["être", "doc", "ne", "qu"])
+# corpus = utils.load_corpus_from_path("../../../../Downloads/cnews/remasterise/1000articles.txt", language="French", ignore_words=["être", "doc", "ne", "qu"])
+corpus = utils.load_corpus_from_path("../../../../Downloads/articledb_part1.csv", language="English", ignore_words=["the", "and", "to", "of", "a", "in", "is", "that", "it", "for"], text_column="Article Contents", sep=",")
 
 print(process_svd(corpus, 200,
-                             q=0.6,
+                             q=0.5,
                              expo=1.8,
                              n_iter=500,
-                             shift_frac=0.02))
+                             shift_frac=0.002))
