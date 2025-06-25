@@ -202,11 +202,11 @@ process_svd(corpus2,
 #             shift_frac=0.02)
 
 # corpus = utils.load_corpus_from_path("../../../../Downloads/cnews/remasterise/1000articles.txt", language="French", ignore_words=["être", "doc", "ne", "qu", "dernier", "faire", "an"])
-corpus = utils.load_corpus_from_path("../../../../Downloads/fr_covid_news_8k.csv", language="French", ignore_words=["être", "doc", "ne", "qu", "dernier", "faire", "an"], text_column="maintext", sep=",")
+#corpus = utils.load_corpus_from_path("../../../../Downloads/fr_covid_news_8k.csv", language="French", ignore_words=["être", "doc", "ne", "qu", "dernier", "faire", "an"], text_column="maintext", sep=",")
 # corpus = utils.load_corpus_from_path("../../../../Downloads/articledb_part1.csv", language="English", ignore_words=["the", "and", "to", "of", "a", "in", "is", "that", "it", "for"], text_column="Article Contents", sep=",")
 # corpus = utils.load_corpus_from_path("../../../../Downloads/trump_tweets.csv", language="English", ignore_words=["the", "and", "to", "of", "a", "in", "is", "that", "it", "for", "rt"], text_column="text", sep=",")
-print(process_svd(corpus, 200,
-                             q=0.5,
-                             expo=1.5,
-                             n_iter=500,
-                             shift_frac=0.002))
+# print(process_svd(corpus, 200,
+#                              q=0.5,
+#                              expo=1.5,
+#                              n_iter=500,
+#                              shift_frac=0.002))
