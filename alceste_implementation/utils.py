@@ -298,7 +298,7 @@ def split_txt_on_empty_line(file_path, max_docs=1500):
 
 import pandas as pd
 
-def extract_articles_from_csv(file_path, text_column="content", sep=",", max_articles=1000):
+def extract_articles_from_csv(file_path, text_column="content", sep=",", max_articles=100):
     """
     Lit un fichier CSV et extrait le contenu textuel des articles depuis la colonne spécifiée.
     Limite à `max_articles` articles.
@@ -329,3 +329,8 @@ def extract_articles_from_csv(file_path, text_column="content", sep=",", max_art
 
 #print(extract_articles_from_csv("../../../../Downloads/articledb_part1.csv", text_column="Article Contents", sep=","))
 #print(clean_corpus("../../../../Downloads/articledb_part1.csv", language="English", ignore_words=["the", "and", "to", "of"], text_column="Article Contents", sep=","))
+
+#print(extract_articles_from_csv("../../../../Downloads/trump_tweets.csv", text_column="text", sep=","))
+#print(clean_corpus("../../../../Downloads/trump_tweets.csv", language="English", ignore_words=["the", "and", "to", "of"], text_column="text", sep=","))
+
+#print(extract_articles_from_csv("../../../../Downloads/fr_covid_news_8k.csv", text_column="maintext", sep=","))
